@@ -1,0 +1,27 @@
+<style>
+    @media (max-width: 576px) {
+    .offcanvas-start {
+        width: 70% !important; /* Define que ocupará 70% da largura da tela */
+        /* Se preferir que ele se ajuste ao texto mais longo, use: */
+        /* width: min-content !important; min-width: 250px; */
+    }
+}
+</style>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasSidebar" aria-labelledby="offcanvasLabel">  
+  <div class="offcanvas-header bg-primary text-white">
+    <h5 class="offcanvas-title" id="offcanvasLabel">Gwy_Psicólogo</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>  
+  </div>
+
+  <div class="offcanvas-body p-0"> {# Adicionado offcanvas-body para melhor espaçamento #}
+    <div class="list-group list-group-flush"> {# list-group-flush remove as bordas externas #}
+      <a href="{{ url('') }}#home" class="list-group-item list-group-item-action px-4 text-primary fw-medium border-0">Home</a>
+      <a href="{{ url('sobre') }}" class="list-group-item list-group-item-action px-4 text-primary fw-medium border-0">Sobre</a>
+      <a href="{{ url('') }}#diferenciais" class="list-group-item list-group-item-action px-4 text-primary fw-medium border-0">Diferenciais</a>
+      <a href="{{ url('') }}#areas_atuacao" class="list-group-item list-group-item-action px-4 text-primary fw-medium border-0">Áreas de Atuação</a>
+      <a href="{{ url('') }}#faq" class="list-group-item list-group-item-action px-4 text-primary fw-medium border-0">FAQ</a>
+      <a href="{{ url('') }}#depoimentos" class="list-group-item list-group-item-action px-4 text-primary fw-medium border-0">Depoimentos</a>
+      <a href="{{ url('') }}#contato" class="list-group-item list-group-item-action px-4 text-primary fw-medium border-0">Contato</a>
+    </div>
+  </div>
+</div>

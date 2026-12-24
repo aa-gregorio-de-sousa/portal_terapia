@@ -1,0 +1,191 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+{# 🎨 CSS DE ELITE: Garante visibilidade total e contraste em qualquer tema #}
+<style>
+    .form-select, .form-select option, .form-control {
+        color: #000000 !important;
+        background-color: #ffffff !important;
+    }
+    .form-control[readonly] {
+        background-color: #f8f9fa !important;
+        color: #6c757d !important;
+        cursor: not-allowed;
+    }
+    .text-primary-dark {
+        color: #0d6efd;
+        font-weight: 700;
+        border-bottom: 2px solid #0d6efd;
+        padding-bottom: 5px;
+        margin-top: 25px;
+        margin-bottom: 15px;
+        display: block;
+    }
+</style>
+{{ flash() }}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0 text-primary fw-bold">
+            <i class="fas fa-file-medical me-2"></i>{{ titulo|upper }}
+        </h5>
+        <a href="{{ url('usuarios/area_do_usuario') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-chevron-left me-1"></i> Área do Paciente 
+        </a>
+    </div>
+    
+    <div class="card-body">
+        <form action="{{ url('usuarios/meu-prontuario') }}" method="post">
+            
+            <span class="text-primary-dark">Identificação Principal</span>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Nome Completo</label>
+                    <input type="text" class="form-control" value="{{ paciente.nome ?: usuario.nome }}" readonly>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">E-mail</label>
+                    <input type="text" class="form-control" value="{{ paciente.email ?: usuario.email }}" readonly>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Data de Nascimento</label>
+                    <input type="date" name="data_nascimento" class="form-control" value="{{ paciente.data_nascimento }}" required>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="form-label fw-bold">Idade</label>
+                    <input type="text" class="form-control" value="{{ paciente.idade }}" readonly placeholder="Automático">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Telefone/WhatsApp</label>
+                    <input type="text" name="telefone" class="form-control" value="{{ paciente.telefone }}" placeholder="(00) 00000-0000" required>
+                </div>
+            </div>
+
+            <span class="text-primary-dark">Informações Socioeconômicas</span>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Estado Civil</label>
+                    <select name="estado_civil_id" class="form-select">
+                        <option value="">Selecione...</option>
+                        {% for estado in estados_civis %}
+                            <option value="{{ estado.id }}" {{ paciente.estado_civil_id == estado.id ? 'selected' : '' }}>
+                                {{ estado.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Escolaridade</label>
+                    <select name="escolaridade_id" class="form-select">
+                        <option value="">Selecione...</option>
+                        {% for nivel in escolaridades %}
+                            <option value="{{ nivel.id }}" {{ paciente.escolaridade_id == nivel.id ? 'selected' : '' }}>
+                                {{ nivel.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Orientação Sexual</label>
+                    <select name="orientacao_sexual_id" class="form-select">
+                        <option value="">Selecione...</option>
+                        {% for orientacao in orientacoes %}
+                            <option value="{{ orientacao.id }}" {{ paciente.orientacao_sexual_id == orientacao.id ? 'selected' : '' }}>
+                                {{ orientacao.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Religião</label>
+                    <input type="text" name="religiao" class="form-control" value="{{ paciente.religiao }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Profissão</label>
+                    <input type="text" name="profissao" class="form-control" value="{{ paciente.profissao }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Cargo/Ocupação</label>
+                    <input type="text" name="cargo_ocupacao" class="form-control" value="{{ paciente.cargo_ocupacao }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold">Tem Filhos?</label>
+                    <select name="tem_filhos" class="form-select">
+                        <option value="Não" {{ paciente.tem_filhos == 'Não' ? 'selected' : '' }}>Não</option>
+                        <option value="Sim" {{ paciente.tem_filhos == 'Sim' ? 'selected' : '' }}>Sim</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold">Quantos Filhos?</label>
+                    <input type="number" name="quantos_filhos" class="form-control" value="{{ paciente.quantos_filhos|default(0) }}">
+                </div>
+            </div>
+
+            <span class="text-primary-dark">Saúde e Hábitos</span>
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label class="form-label fw-bold">Queixa Principal</label>
+                    <textarea name="queixa_principal" class="form-control" rows="3">{{ paciente.queixa_principal }}</textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Faz uso de medicação?</label>
+                    <select name="uso_medicacao" class="form-select">
+                        <option value="Não" {{ paciente.uso_medicacao == 'Não' ? 'selected' : '' }}>Não</option>
+                        <option value="Sim" {{ paciente.uso_medicacao == 'Sim' ? 'selected' : '' }}>Sim</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Quais medicações?</label>
+                    <input type="text" name="quais_medicacoes" class="form-control" value="{{ paciente.quais_medicacoes }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Já fez psicoterapia?</label>
+                    <select name="ja_fez_psicoterapia" class="form-select">
+                        <option value="Não" {{ paciente.ja_fez_psicoterapia == 'Não' ? 'selected' : '' }}>Não</option>
+                        <option value="Sim" {{ paciente.ja_fez_psicoterapia == 'Sim' ? 'selected' : '' }}>Sim</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Bebida Alcoólica (Frequência)</label>
+                    <select name="bebida_alcoolica_freq_id" class="form-select">
+                        <option value="">Selecione...</option>
+                        {% for freq in frequencias %}
+                            <option value="{{ freq.id }}" {{ paciente.bebida_alcoolica_freq_id == freq.id ? 'selected' : '' }}>
+                                {{ freq.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <span class="text-primary-dark">Endereço e Emergência</span>
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label class="form-label fw-bold">Endereço Completo</label>
+                    <input type="text" name="endereco" class="form-control" value="{{ paciente.endereco }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Contato Emergência</label>
+                    <input type="text" name="nome_contato_emergencia" class="form-control" value="{{ paciente.nome_contato_emergencia }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Telefone Emergência</label>
+                    <input type="text" name="telefone_contato_emergencia" class="form-control" value="{{ paciente.telefone_contato_emergencia }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Parentesco</label>
+                    <input type="text" name="grau_parentesco_emergencia" class="form-control" value="{{ paciente.grau_parentesco_emergencia }}">
+                </div>
+            </div>
+
+            {# 🛡️ BLINDAGEM TÁTICA: O campo 'observacoes' foi removido deste arquivo. 
+               O paciente não tem permissão para visualizar as notas clínicas do Major. #}
+
+            <div class="text-end mt-4">
+                <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm fw-bold">
+                    <i class="fas fa-save me-2"></i>{{ paciente ? 'ATUALIZAR MEU PRONTUÁRIO' : 'SALVAR MEU PRONTUÁRIO' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0">
+    <h5 class="card-title">Usuarios</h5>
+<a href="{{url('admin/usuarios/cadastrar')}}" class="btn btn-primary">Cadastrar</a>
+      
+    </div>
+    {{ flash() }}
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Level</th>
+              <th scope="col">Nome</th>
+              <th scope="col">Email</th>
+              <th scope="col">Senha</th>
+              <th scope="col">Status</th>
+              <th scope="col">Uiltimo login</th>
+              <th scope="col">Cadastrado em</th>
+              <th scope="col">Atualizado em</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for usuario in usuarios %}
+            <tr>
+              <th>{{ usuario.id }}</th>
+              <td>{{ usuario.level }}</td>
+              <td>{{ usuario.nome }}</td>
+              <td>{{ usuario.email }}</td>
+              <td>{{ usuario.senha }}</td>
+              <td>
+                {% if usuario.status == 1 %}
+                  Ativo
+                {% else %}
+                  Inativo
+                {% endif %}
+              </td>
+              <td>{{ usuario.ultimo_login }}</td>
+              <td>{{ usuario.cadastrado_em }}</td>
+              <td>{{ usuario.atualizado_em }}</td>
+              <td class="text-right">
+
+                <a href="{{ url('admin/usuarios/editar/' ~ usuario.id) }}" class="btn btn-sm btn-info text-white me-2" title="Editar">
+                  <i class="fas fa-edit">Editar</i>
+                </a>
+
+                <a href="{{ url('admin/usuarios/deletar/' ~ usuario.id) }}" class="btn btn-sm btn-danger" title="Deletar" onclick="return confirm('Deseja relamente deletar?')">
+                  <i class="fas fa-trash-alt">Deletar</i>
+                </a>
+                
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>          
+        </table>
+      </div>
+
+      
+      
+      
+    </div>
+</div>
+{% endblock %}

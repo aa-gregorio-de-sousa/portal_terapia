@@ -1,0 +1,148 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">{{ regra.id ? 'Editar' : 'Cadastrar Nova' }} Regra de Sessões</h5>
+        </div>
+        
+        {{ flash() }}
+
+        <div class="card-body">
+            {# Define a URL de ação dinamicamente baseado na existência do ID #}
+            {% set actionUrl = regra.id ? url('admin/sessoes/editar_regra/' ~ regra.id) : url('admin/sessoes/cadastrar') %}
+            
+            <form method="post" action="{{ actionUrl }}">
+                {# Campo oculto para o ID, essencial para a edição #}
+                <input type="hidden" name="id" value="{{ regra.id }}">
+                
+                <h6 class="text-primary mb-3"><i class="fas fa-calendar-alt me-2"></i>Definição da Regra</h6>
+
+                <div class="row">
+                    {# Campo: Paciente #}
+                    <div class="col-md-12 mb-3">
+                        <label for="paciente_id" class="form-label">Paciente: <span class="text-danger">*</span></label>
+                        <select name="paciente_id" id="paciente_id" class="form-select" required>
+                            <option value="">-- Selecione o Paciente --</option>
+                            {% for paciente in pacientes | default([]) %}
+                                <option value="{{ paciente.id }}" {{ (regra.paciente_id == paciente.id) ? 'selected' : '' }}>
+                                    {{ paciente.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    {# Campo: Frequência #}
+                    <div class="col-md-4 mb-3">
+                        <label for="frequencia" class="form-label">Frequência: <span class="text-danger">*</span></label>
+                        <select name="frequencia" id="frequencia" class="form-select" required>
+                            <option value="">-- Selecione --</option>
+                            <option value="avulsa" {{ regra.frequencia == 'avulsa' ? 'selected' : '' }}>Avulsa (Única)</option>
+                            <option value="diaria" {{ regra.frequencia == 'diaria' ? 'selected' : '' }}>Diária</option>
+                            <option value="semanal" {{ regra.frequencia == 'semanal' ? 'selected' : '' }}>Semanal</option>
+                            <option value="mensal" {{ regra.frequencia == 'mensal' ? 'selected' : '' }}>Mensal</option>
+                        </select>
+                    </div>
+
+                    {# Campo: Dia da Semana (Aparece se for Semanal) #}
+                    <div class="col-md-4 mb-3" id="campo_dia_semana" style="display: none;">
+                        <label for="dia_da_semana" class="form-label">Dia da Semana:</label>
+                        <select name="dia_da_semana" id="dia_da_semana" class="form-select">
+                            <option value="">-- Selecione o Dia --</option>
+                            <option value="1" {{ regra.dia_da_semana == 1 ? 'selected' : '' }}>Domingo</option>
+                            <option value="2" {{ regra.dia_da_semana == 2 ? 'selected' : '' }}>Segunda-feira</option>
+                            <option value="3" {{ regra.dia_da_semana == 3 ? 'selected' : '' }}>Terça-feira</option>
+                            <option value="4" {{ regra.dia_da_semana == 4 ? 'selected' : '' }}>Quarta-feira</option>
+                            <option value="5" {{ regra.dia_da_semana == 5 ? 'selected' : '' }}>Quinta-feira</option>
+                            <option value="6" {{ regra.dia_da_semana == 6 ? 'selected' : '' }}>Sexta-feira</option>
+                            <option value="7" {{ regra.dia_da_semana == 7 ? 'selected' : '' }}>Sábado</option>
+                        </select>
+                    </div>
+
+                    {# Campo: Dia do Mês (Aparece se for Mensal) #}
+                    <div class="col-md-4 mb-3" id="campo_dia_mes" style="display: none;">
+                        <label for="dia_do_mes" class="form-label">Dia do Mês (1-31):</label>
+                        <input type="number" name="dia_do_mes" id="dia_do_mes" class="form-control" min="1" max="31" value="{{ regra.dia_do_mes }}">
+                    </div>
+                </div>
+
+                <div class="row">
+                    {# Campo: Data de Início #}
+                    <div class="col-md-4 mb-3">
+                        <label for="data_inicio" class="form-label">Data de Início: <span class="text-danger">*</span></label>
+                        <input type="date" name="data_inicio" id="data_inicio" class="form-control" required value="{{ regra.data_inicio }}">
+                    </div>
+
+                    {# Campo: Horário #}
+                    <div class="col-md-4 mb-3">
+                        <label for="horario_referencia" class="form-label">Horário: <span class="text-danger">*</span></label>
+                        <input type="time" name="horario_referencia" id="horario_referencia" class="form-control" required value="{{ regra.horario_referencia }}">
+                    </div>
+
+                    {# Campo: Data de Fim #}
+                    <div class="col-md-4 mb-3">
+                        <label for="data_fim" class="form-label">Data de Fim (Opcional):</label>
+                        <input type="date" name="data_fim" id="data_fim" class="form-control" value="{{ regra.data_fim }}">
+                    </div>
+                </div>
+                
+                {# Campo: Título #}
+                <div class="row">
+                     <div class="col-md-12 mb-3">
+                        <label for="titulo" class="form-label">Título/Descrição:</label>
+                        <input type="text" name="titulo" id="titulo" class="form-control" placeholder="Ex: Sessões semanais de TCC" value="{{ regra.titulo }}">
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url('admin/sessoes/listar') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Voltar
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i> {{ regra.id ? 'Atualizar Frequência e Gerar Sessões' : 'Salvar Frequência e Gerar Sessões' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# SCRIPT DE CONTROLE DE INTERFACE #}
+<script>
+    /**
+     * Função que controla a visibilidade dos campos baseada na frequência
+     */
+    function ajustarInterfacePorFrequencia(valor) {
+    const campoSemana = document.getElementById('campo_dia_semana');
+    const campoMes = document.getElementById('campo_dia_mes');
+
+    campoSemana.style.display = 'none';
+    campoMes.style.display = 'none';
+
+    // Apenas semanal e mensal mostram campos extras. Avulsa e Diária mantêm oculto.
+        if (valor === 'semanal') {
+            campoSemana.style.display = 'block';
+        } else if (valor === 'mensal') {
+            campoMes.style.display = 'block';
+        }
+    }
+
+    // Inicialização quando o DOM estiver pronto
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectFrequencia = document.getElementById('frequencia');
+
+        if (selectFrequencia) {
+            // GATILHO 1: Executa ao carregar (importante para manter campos visíveis em erros ou edição)
+            ajustarInterfacePorFrequencia(selectFrequencia.value);
+
+            // GATILHO 2: Executa quando o usuário muda a seleção
+            selectFrequencia.addEventListener('change', function() {
+                ajustarInterfacePorFrequencia(this.value);
+            });
+        }
+    });
+</script>
+{% endblock %}

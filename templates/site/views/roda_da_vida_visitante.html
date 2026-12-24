@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+
+{{ flash() }}
+
+<style>
+    .bg-azul-claro { background-color: #f0f7ff; }
+    .text-primary-custom { color: #0d6efd; }
+    .slider-roda { height: 1.5rem; }
+    .valor-exibicao { min-width: 35px; display: inline-block; text-align: center; }
+    .accordion-button:not(.collapsed) { background-color: #e7f1ff; color: #0d6efd; }
+    #chartVisitante { max-width: 100% !important; height: auto !important; }
+</style>
+
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-azul-claro text-primary-custom text-center py-4 border-bottom border-primary border-3">
+            <h2 class="mb-0 fw-bold"><i class="fas fa-dharmachakra me-2 text-primary"></i>RODA DA VIDA</h2>
+            <p class="mb-0 opacity-75 mt-2 px-md-5" style="text-align: justify;">
+                A Roda da Vida é uma ferramenta de autoavaliação essencial para quem busca clareza sobre suas prioridades. 
+                Por meio de um círculo dividido em áreas fundamentais, você atribui pontuações que revelam onde o seu bem-estar está sólido e onde ele precisa de suporte.
+                Atribua notas de 0 a 10 para o seu nível de concordância com cada afirmação abaixo. 
+                Ao finalizar, o seu gráfico de equilíbrio será gerado e enviado para o seu e-mail e para o terapeuta.
+            </p>
+        </div>
+
+        <div class="card-body bg-light p-4 p-md-5">
+            <form id="formRodaVisitante" method="POST" action="{{ url('processar-roda-visitante') }}">
+                
+                <input type="hidden" name="grafico_base64" id="grafico_base64">
+
+                <div class="accordion shadow-sm mb-5" id="accordionRoda">
+                    <datalist id="escala10">
+                        {% for i in 0..10 %}<option value="{{ i }}"></option>{% endfor %}
+                    </datalist>
+
+                    {% set categorias = {
+                        'saude': {
+                            'titulo': 'SAÚDE E DISPOSIÇÃO', 'icone': 'fa-heartbeat',
+                            'perguntas': {
+                                'p1': 'Minha saúde geral está excelente.', 'p2': 'Considero-me uma pessoa extremamente saudável.', 'p3': 'Sinto que minha disposição e energia estão em alto nível.',
+                                'p4': 'Sinto muita energia e vontade de viver ao acordar.', 'p5': 'Tenho total energia quando vou para o trabalho.', 'p6': 'Mantenho minha energia elevada quando volto para casa.',
+                                'p7': 'Meus exames médicos estão em dia e com bons resultados.', 'p8': 'Estou satisfeito com a aparência física do meu corpo.', 'p9': 'Evito hábitos que contribuem para baixar meu nível de saúde.', 'p10': 'Estou comprometido com mudanças para ter mais saúde e disposição.'
+                            }
+                        },
+                        'intelectual': {
+                            'titulo': 'DESENVOLVIMENTO INTELECTUAL', 'icone': 'fa-book-reader',
+                            'perguntas': {
+                                'p11': 'Meu desenvolvimento intelectual está em constante evolução.', 'p12': 'Considero-me uma pessoa inteligente.', 'p13': 'Tenho grande prazer e hábito de leitura.',
+                                'p14': 'Gosto muito de estudar e aprender coisas novas.', 'p15': 'Identifico claramente como aprendo melhor e aplico isso.', 'p16': 'Considero-me uma pessoa muito estudiosa.',
+                                'p17': 'Meus colegas de trabalho me veem como uma pessoa intelectual.', 'p18': 'Sinto-me satisfeito com o conhecimento que possuo atualmente.', 'p19': 'Busco ativamente mudar o que for preciso para me desenvolver intelectualmente.'
+                            }
+                        },
+                        'emocional': {
+                            'titulo': 'EQUILÍBRIO EMOCIONAL', 'icone': 'fa-brain',
+                            'perguntas': {
+                                'p20': 'Sinto que possuo um ótimo equilíbrio emocional.', 'p21': 'Considero-me uma pessoa emocionalmente equilibrada.', 'p22': 'Sinto que sou uma pessoa estável emocionalmente.',
+                                'p23': 'Consigo controlar bem minhas emoções no dia a dia.', 'p24': 'Sempre penso cuidadosamente antes de falar.', 'p25': 'Sou uma pessoa resiliente (flexível mental e emocionalmente).',
+                                'p26': 'Mantenho a calma sem deixar que as coisas me tirem do sério.', 'p27': 'Consigo me controlar bem em situações desconfortáveis.', 'p28': 'Busco mudanças em mim para atingir maior equilíbrio emocional.'
+                            }
+                        },
+                        'realizacao': {
+                            'titulo': 'REALIZAÇÃO E PROPÓSITO', 'icone': 'fa-bullseye',
+                            'perguntas': {
+                                'p29': 'Sinto-me uma pessoa realizada.', 'p30': 'Tenho um propósito de vida claro e definido.', 'p31': 'Sinto harmonia entre minha realização pessoal e profissional.',
+                                'p32': 'Sinto que já possuo o necessário para me sentir realizado.', 'p33': 'Acredito que já atingi ou estou muito próximo do meu propósito.', 'p34': 'Acredito que estou caminhando firmemente em direção à minha realização.',
+                                'p35': 'Acredito que estou caminhando em direção ao meu propósito de vida.', 'p36': 'Faço o que é preciso para me sentir cada vez mais realizado.'
+                            }
+                        },
+                        'financas': {
+                            'titulo': 'RECURSOS FINANCEIROS', 'icone': 'fa-wallet',
+                            'perguntas': {
+                                'p37': 'Meus recursos financeiros atendem plenamente minhas necessidades.', 'p38': 'Sei exatamente o quanto gasto e o quanto ganho.', 'p39': 'Lido de forma saudável com a importância do dinheiro.',
+                                'p40': 'Sou feliz com o montante financeiro que ganho atualmente.', 'p41': 'O valor que ganho está bom para mim.', 'p42': 'Minha felicidade é independente da minha condição financeira.',
+                                'p43': 'Mantenho meu equilíbrio pessoal independente de ter pouco ou muito dinheiro.', 'p44': 'Ações para melhorar meus recursos financeiros estão sendo postas em prática.'
+                            }
+                        },
+                        'social': {
+                            'titulo': 'RESPONSABILIDADE SOCIAL', 'icone': 'fa-hands-helping',
+                            'perguntas': {
+                                'p45': 'Tenho clareza sobre o meu papel na responsabilidade social.', 'p46': 'Costumo fazer doações ou prestar serviços gratuitos regularmente.', 'p47': 'Tenho hábitos sólidos de preservação do meio ambiente.',
+                                'p48': 'Contribuo ativamente para uma sociedade melhor.', 'p49': 'Meu trabalho causa um impacto positivo na vida das pessoas e no ambiente.', 'p50': 'Acredito e defendo a igualdade social.',
+                                'p51': 'Ajudo outras pessoas com a frequência que gostaria.', 'p52': 'Estou satisfeito com minha atuação em relação à responsabilidade social.'
+                            }
+                        },
+                        'familia': {
+                            'titulo': 'FAMÍLIA', 'icone': 'fa-users',
+                            'perguntas': {
+                                'p53': 'Meu relacionamento com cada membro da minha família é excelente.', 'p54': 'Existe muito amor e felicidade em minha família.', 'p55': 'Minha família tem uma visão positiva sobre quem eu sou.',
+                                'p56': 'Sinto-me muito bem quando estou com minha família.', 'p57': 'Mantenho contato frequente com meus familiares.', 'p58': 'Estou satisfeito com a família que tenho.',
+                                'p59': 'Meu relacionamento familiar é exatamente como eu gostaria que fosse.'
+                            }
+                        },
+                        'amor': {
+                            'titulo': 'DESENVOLVIMENTO AMOROSO', 'icone': 'fa-heart',
+                            'perguntas': {
+                                'p60': 'Sinto-me satisfeito no meu status amoroso atual.', 'p61': 'Meu relacionamento com meu parceiro(a) é de alta qualidade.', 'p62': 'Tenho o relacionamento amoroso que sempre desejei ter.',
+                                'p63': 'Meu relacionamento íntimo e nossa intimidade são excelentes.', 'p64': 'Sinto que minha vida amorosa contribui para minha felicidade.', 'p65': 'Estou satisfeito com o nível atual do meu relacionamento.'
+                            }
+                        },
+                        'vida_social': {
+                            'titulo': 'VIDA SOCIAL', 'icone': 'fa-comments',
+                            'perguntas': {
+                                'p66': 'Tenho uma vida social ativa e satisfatória.', 'p67': 'Gosto muito de conversar e interagir com as pessoas.', 'p68': 'Frequento eventos sociais e locais públicos com satisfação.',
+                                'p69': 'Costumo visitar amigos e parentes com regularidade.', 'p70': 'Tenho grande facilidade em fazer novas amizades.', 'p71': 'Estou satisfeito com minha vida social atual.'
+                            }
+                        },
+                        'lazer': {
+                            'titulo': 'CRIATIVIDADE, HOBBIES E DIVERSÃO', 'icone': 'fa-umbrella-beach',
+                            'perguntas': {
+                                'p72': 'Considero-me uma pessoa muito criativa.', 'p73': 'Pratico meus hobbies e me divirto com frequência.', 'p74': 'Aproveito minhas horas vagas com atividades que amo.',
+                                'p75': 'Consigo praticar meus hobbies com a frequência que desejo.', 'p76': 'Consigo me divertir durante as minhas atividades de trabalho.', 'p77': 'Estou satisfeito com minha criatividade, hobbies e diversão.'
+                            }
+                        },
+                        'felicidade': {
+                            'titulo': 'PLENITUDE E FELICIDADE', 'icone': 'fa-smile',
+                            'perguntas': {
+                                'p78': 'Sinto que vivo em um estado de plenitude.', 'p79': 'Considero-me uma pessoa completamente feliz.', 'p80': 'Faço coisas todos os dias que me deixam feliz.',
+                                'p81': 'Contribuo ativamente para a felicidade dos outros.', 'p82': 'Sou feliz independente dos acontecimentos externos da vida.', 'p83': 'Sinto-me uma pessoa completamente feliz e plena.',
+                                'p84': 'Ações para ser mais pleno e feliz fazem parte da minha rotina.'
+                            }
+                        },
+                        'espiritual': {
+                            'titulo': 'ESPIRITUALIDADE', 'icone': 'fa-dove',
+                            'perguntas': {
+                                'p85': 'Tenho uma fé sólida em algo ou alguém.', 'p86': 'Tenho total fé em mim mesmo.', 'p87': 'Acredito firmemente em Deus.',
+                                'p88': 'Sinto-me bem com minha religião ou caminho espiritual.', 'p89': 'Frequento lugares sagrados conforme minha crença.', 'p90': 'Considero-me uma pessoa espiritualizada.',
+                                'p91': 'Tenho o hábito de ler conteúdos sobre minha crença.', 'p92': 'Busco evoluir espiritualmente de forma contínua.'
+                            }
+                        }
+                    } %}
+
+                    {% for key, info in categorias %}
+                    <div class="accordion-item border-0 mb-2 shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ key }}">
+                                <i class="fas {{ info.icone }} me-2 text-primary"></i>{{ info.titulo }}
+                            </button>
+                        </h2>
+                        <div id="collapse{{ key }}" class="accordion-collapse collapse" data-bs-parent="#accordionRoda">
+                            <div class="accordion-body bg-white">
+                                {% for p_key, p_texto in info.perguntas %}
+                                <div class="mb-4">
+                                    <label class="form-label d-flex justify-content-between small">
+                                        <span>{{ p_texto }}</span>
+                                        <span class="badge bg-primary rounded-pill valor-exibicao">5</span>
+                                    </label>
+                                    <input type="range" class="form-range slider-roda" data-cat="{{ key }}" min="0" max="10" step="1" value="5" list="escala10">
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-3 mb-5 p-4 bg-white rounded-3 shadow-sm border-start border-primary border-4">
+                    <div class="col-md-12">
+                        <h5 class="text-primary-custom fw-bold mb-3"><i class="fas fa-user-tag me-2"></i>Identificação do Relatório</h5>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Seu Nome</label>
+                        <input type="text" name="nome_visitante" id="nome_visitante" class="form-control form-control-lg" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small">Seu E-mail</label>
+                        <input type="email" name="email_visitante" id="email_visitante" class="form-control form-control-lg" required>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold small">Seu WhatsApp</label>
+                        <input type="tel" name="telefone_visitante" id="telefone_visitante" class="form-control form-control-lg" placeholder="(00) 00000-0000">
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <button type="button" id="btnGerar" class="btn btn-primary btn-lg px-5 py-3 shadow-lg fw-bold rounded-pill">
+                        <i class="fas fa-chart-pie me-2"></i>VER RESULTADO E ENVIAR
+                    </button>
+                </div>
+            </form>
+
+            <div id="resultadoVisitante" class="mt-5 d-none">
+                <div class="card border-primary border-2 shadow">
+                    <div class="card-body text-center p-5">
+                        <h3 class="text-primary-custom fw-bold mb-4">Seu Perfil de Equilíbrio</h3>
+                        <div style="max-width: 600px; margin: 0 auto;">
+                            <canvas id="chartVisitante"></canvas>
+                        </div>
+                        <div class="mt-4 p-3 bg-azul-claro rounded border text-primary fw-bold">
+                            <i class="fas fa-spinner fa-spin me-2"></i> Gerando diagnóstico e enviando para o Terapeuta...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Atualização Visual dos Sliders
+    document.querySelectorAll('.slider-roda').forEach(slider => {
+        slider.addEventListener('input', function() {
+            this.closest('.mb-4').querySelector('.valor-exibicao').innerText = this.value;
+        });
+    });
+
+    // Máscara Telefone
+    const inputTelefone = document.getElementById('telefone_visitante');
+    inputTelefone.addEventListener('input', function (e) {
+        var x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,5})(\d{0,4})/);
+        e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+    });
+
+    let radarChart;
+
+    document.getElementById('btnGerar').addEventListener('click', function() {
+        const nome = document.getElementById('nome_visitante').value;
+        const email = document.getElementById('email_visitante').value;
+
+        if (!nome || !email) {
+            alert("⚠️ Major, precisamos do Nome e E-mail para registrar o lead!");
+            return;
+        }
+        /*
+        const categoriasKeys = ['saude','intelectual','emocional','realizacao','financas','social','familia','amor','vida_social','lazer','felicidade','espiritual'];
+        const labels = ['Saúde','Intelectual','Emocional','Propósito','Finanças','Social','Família','Amor','Social','Lazer','Felicidade','Espiritual'];
+        */
+        //
+        
+        const categoriasKeys = ['saude','intelectual','emocional','realizacao','financas','social','familia','amor','vida_social','lazer','felicidade','espiritual'];
+        
+        // 🛰️ MANOBRA MULTILINHA: Arrays fazem o Chart.js quebrar a linha automaticamente
+        const labels = [
+            'Saúde e disposição',
+            'Desenvolvimento intelectual',
+            'Equilíbrio emocional',
+            'Realização e propósito',
+            'Recursos financeiros',
+            'Responsabilidade social',
+            'Família',
+            'Desenvolvimento amoroso',
+            'Vida social',
+            ['Criatividade, hobbies', 'e diversão'], // Quebra manual
+            ['Plenitude e', 'felicidade'],         // Quebra manual
+            'Espiritualidade'
+        ];
+        const medias = categoriasKeys.map(cat => {
+            const inputs = document.querySelectorAll(`[data-cat="${cat}"]`);
+            let soma = 0;
+            inputs.forEach(i => soma += parseInt(i.value));
+            return (soma / (inputs.length || 1)).toFixed(1);
+        });
+
+        document.getElementById('resultadoVisitante').classList.remove('d-none');
+        document.getElementById('resultadoVisitante').scrollIntoView({ behavior: 'smooth' });
+
+        const ctx = document.getElementById('chartVisitante').getContext('2d');
+        if (radarChart) radarChart.destroy();
+
+        // 🛰️ CONFIGURAÇÃO GRÁFICA V6 (Com Linha 6.5 e Rótulos)
+        radarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Seu Nível Atual',
+                        data: medias,
+                        backgroundColor: 'rgba(13, 110, 253, 0.3)',
+                        borderColor: 'rgba(13, 110, 253, 1)',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#0d6efd',
+                        zIndex: 10
+                    },
+                    {
+                        label: 'Mínimo Desejável (6.5)',
+                        data: Array(12).fill(6.5),
+                        backgroundColor: 'transparent',
+                        borderColor: 'rgba(220, 53, 69, 0.5)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        zIndex: 1
+                    }
+                ]
+            },
+            options: { 
+                scales: { 
+                    r: { 
+                        min: 0, 
+                        max: 10,
+                        beginAtZero: true,
+                        ticks: { display: false, stepSize: 2 },
+                        grid: { color: 'rgba(0,0,0,0.05)' },
+                        angleLines: { color: 'rgba(0,0,0,0.1)' },
+                        pointLabels: { font: { size: 11, weight: 'bold' }, padding: 15 }
+                    } 
+                },
+                plugins: {
+                    legend: { display: true, position: 'bottom' }
+                },
+                animation: {
+                    onComplete: function() {
+                        const imagemGrafico = document.getElementById('chartVisitante').toDataURL('image/png');
+                        document.getElementById('grafico_base64').value = imagemGrafico;
+                        
+                        // Delay para o visitante admirar a Roda antes do POST
+                        setTimeout(() => {
+                            document.getElementById('formRodaVisitante').submit();
+                        }, 4500);
+                    }
+                }
+            },
+            // 🛡️ PLUGIN DE RÓTULOS (Escrita direta no Canvas)
+            plugins: [{
+                id: 'customLabels',
+                afterDatasetsDraw(chart) {
+                    const { ctx } = chart;
+                    ctx.save();
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.fillStyle = '#0d6efd';
+                    ctx.textAlign = 'center';
+
+                    const meta = chart.getDatasetMeta(0);
+                    meta.data.forEach((point, index) => {
+                        const val = chart.data.datasets[0].data[index];
+                        ctx.fillText(val, point.x, point.y - 12);
+                    });
+                    ctx.restore();
+                }
+            }]
+        });
+    });
+});
+</script>
+{% endblock %}

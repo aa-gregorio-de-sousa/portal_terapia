@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block corpo %} 
+
+{% include 'topo.html' %}
+{% include 'menu.html' %}
+
+{% block conteudo %}
+{{ flash() }}
+<main class="py-2">
+    <div class="container-fluid p-0">
+        
+        {# --- 1. SEÇÃO: ADMINISTRAÇÃO DO ANIMUS --- #}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-primary text-white fw-bold py-3">
+                <i class="fas fa-user-shield me-2"></i>ADMINISTRAÇÃO DO ANIMUS
+            </div>
+            <div class="card-body p-3">
+                <div class="row g-3">
+                    
+                    {# 🛰️ BOTÕES TÉCNICOS (Simétricos e Responsivos) #}
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="card text-center border-0 shadow-sm h-100 bg-light">
+                            <div class="card-body py-4">
+                                <i class="fab fa-whatsapp fa-3x text-success mb-3"></i>
+                                <h6 class="fw-bold mb-1">WhatsApp Teste</h6>
+                                <p class="small text-muted mb-3">Verificar disparo via API</p>
+                                <a href="{{ url('admin/sessoes/testeDisparo') }}" target="_blank" class="btn btn-success w-100 shadow-sm">
+                                    <i class="fas fa-paper-plane me-2"></i>Executar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="card text-center border-0 shadow-sm h-100 bg-light">
+                            <div class="card-body py-4">
+                                <i class="fas fa-sync-alt fa-3x text-warning mb-3"></i>
+                                <h6 class="fw-bold mb-1">Webhook API</h6>
+                                <p class="small text-muted mb-3">Reativar recepção de dados</p>
+                                <a href="{{ url('admin/sessoes/reativarWebhook') }}" class="btn btn-warning w-100 shadow-sm fw-bold" onclick="return confirm('Deseja reativar o Webhook?')">
+                                    <i class="fas fa-plug me-2"></i>Reativar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# 📊 CARDS DE ESTATÍSTICA (Animus) #}
+                    {{ _self.card_estatistica(cards.usuarios, 'Usuários', 'usuarios.png') }}
+                    {{ _self.card_estatistica(cards.pacientes, 'Pacientes', 'prontuarios_pacientes.png') }}
+                    {{ _self.card_estatistica(cards.agendamentos, 'Sessões', 'sessoes_agendadas.png') }}
+                    {{ _self.card_estatistica(cards.respostasRodadaVida, 'Roda da Vida', 'respostas_roda_da_vida.png') }}
+                    
+                    {# 💰 CARD FINANCEIRO: SALDO TOTAL ANUAL COM ALERTA DE CORES #}
+                    <div class="col-6 col-lg-3">
+                        <a href="{{ url('admin/financeiro/listar') }}" class="text-decoration-none">
+                            <div class="card text-center border-0 shadow-sm h-100 hover-card">
+                                <div class="card-body py-4">
+                                    <img src="{{ url('templates/admin/assets/img/financeiro.png') }}" class="mb-2" style="width: 48px;" alt="Financeiro">
+                                    
+                                    <h6 class="card-title text-muted small mb-1 text-uppercase fw-bold">Saldo Anual</h6>
+                                    
+                                    {# 🎯 LÓGICA DE CORES: Se o saldo contém '-', fica vermelho. Senão, verde. #}
+                                    <h5 class="fw-bold mb-0 {% if '-' in cards.financeiro_saldo %}text-danger{% else %}text-success{% endif %}">
+                                        R$ {{ cards.financeiro_saldo }}
+                                    </h5>
+                                    
+                                    <small class="text-muted d-block mt-2" style="font-size: 0.65rem;">
+                                        EXERCÍCIO {{ "now"|date("Y") }}
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# --- 2. SEÇÃO: ADMINISTRAÇÃO DO SITE --- #}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-primary text-white fw-bold py-3">
+                <i class="fas fa-globe me-2"></i>ADMINISTRAÇÃO DO SITE
+            </div>
+            <div class="card-body p-3">
+                <div class="row g-3">
+                    {{ _self.card_estatistica(cards.categorias, 'Categorias', 'categorias.png') }}
+                    {{ _self.card_estatistica(cards.posts, 'Posts Blog', 'posts.png') }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+{# 🛡️ MACRO PARA PADRONIZAÇÃO DOS CARDS #}
+{% macro card_estatistica(card, titulo, img) %}
+    <div class="col-6 col-lg-3">
+        <a href="{{ card.link }}" class="text-decoration-none">
+            <div class="card text-center border-0 shadow-sm h-100 hover-card">
+                <div class="card-body py-4">
+                    <img src="{{ url('templates/admin/assets/img/' ~ img) }}" class="mb-2" style="width: 48px;">
+                    <h6 class="card-title text-muted small mb-1">{{ titulo }}</h6>
+                    <h4 class="fw-bold text-dark mb-0">{{ card.total|default(0) }}</h4>
+                </div>
+            </div>
+        </a>
+    </div>
+{% endmacro %}
+
+<style>
+    .hover-card { transition: all 0.3s cubic-bezier(.25,.8,.25,1); border-radius: 12px !important; }
+    .hover-card:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0,0,0,0.1) !important; background-color: #f8f9fa; }
+    @media (max-width: 576px) {
+        .card-header { font-size: 0.85rem; }
+        h4 { font-size: 1.2rem; }
+        h5 { font-size: 1rem; }
+    }
+</style>
+
+{% endblock %}
+{% include 'rodape.html' %}
+{% endblock %}

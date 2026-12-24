@@ -1,0 +1,131 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="container mt-4 mb-5">
+    {# --- CABEÇALHO COM BOTÃO ALINHADO À DIREITA --- #}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0 text-primary fw-bold">
+            <i class="fas fa-chart-pie me-2"></i>Análise da Minha Roda da Vida
+        </h5>
+        <a href="{{ url('usuarios/area_do_usuario') }}" class="btn btn-sm btn-outline-secondary shadow-sm">
+            <i class="fas fa-arrow-left me-1"></i> Voltar ao Painel
+        </a>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <span class="badge bg-light text-dark border p-2 shadow-sm">
+                    <i class="far fa-calendar-check me-1"></i> Avaliação realizada em: {{ resposta.data_resposta | date('d/m/Y H:i') }}
+                </span>
+            </div>
+
+            <div class="row align-items-center">
+                {# COLUNA DO GRÁFICO #}
+                <div class="col-lg-8">
+                    <div style="position: relative; height:500px; width:100%; margin: 0 auto;">
+                        <canvas id="graficoRadarUsuario"></canvas>
+                    </div>
+                </div>
+
+                {# COLUNA DE LISTA DE MÉDIAS #}
+                <div class="col-lg-4">
+                    <div class="p-3 bg-light rounded border shadow-sm">
+                        <h6 class="fw-bold text-uppercase small mb-3 text-secondary border-bottom pb-2">
+                            <i class="fas fa-list-ol me-2"></i>Médias por Categoria
+                        </h6>
+                        <ul class="list-unstyled mb-0" id="listaMedias" style="font-size: 0.9rem;">
+                            {# Preenchido via JavaScript #}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('graficoRadarUsuario').getContext('2d');
+    
+    // ⚔️ CÁLCULO DAS MÉDIAS (Sincronizado com p1-p92)
+    const dadosMap = {
+        'Saúde': (({{resposta.p1}}+{{resposta.p2}}+{{resposta.p3}}+{{resposta.p4}}+{{resposta.p5}}+{{resposta.p6}}+{{resposta.p7}}+{{resposta.p8}}+{{resposta.p9}}+{{resposta.p10}})/10),
+        'Intelectual': (({{resposta.p11}}+{{resposta.p12}}+{{resposta.p13}}+{{resposta.p14}}+{{resposta.p15}}+{{resposta.p16}}+{{resposta.p17}}+{{resposta.p18}}+{{resposta.p19}})/9),
+        'Emocional': (({{resposta.p20}}+{{resposta.p21}}+{{resposta.p22}}+{{resposta.p23}}+{{resposta.p24}}+{{resposta.p25}}+{{resposta.p26}}+{{resposta.p27}}+{{resposta.p28}})/9),
+        'Realização': (({{resposta.p29}}+{{resposta.p30}}+{{resposta.p31}}+{{resposta.p32}}+{{resposta.p33}}+{{resposta.p34}}+{{resposta.p35}}+{{resposta.p36}})/8),
+        'Finanças': (({{resposta.p37}}+{{resposta.p38}}+{{resposta.p39}}+{{resposta.p40}}+{{resposta.p41}}+{{resposta.p42}}+{{resposta.p43}}+{{resposta.p44}})/8),
+        'Sociedade': (({{resposta.p45}}+{{resposta.p46}}+{{resposta.p47}}+{{resposta.p48}}+{{resposta.p49}}+{{resposta.p50}}+{{resposta.p51}}+{{resposta.p52}})/8),
+        'Família': (({{resposta.p53}}+{{resposta.p54}}+{{resposta.p55}}+{{resposta.p56}}+{{resposta.p57}}+{{resposta.p58}}+{{resposta.p59}})/7),
+        'Amor': (({{resposta.p60}}+{{resposta.p61}}+{{resposta.p62}}+{{resposta.p63}}+{{resposta.p64}}+{{resposta.p65}})/6),
+        'Social': (({{resposta.p66}}+{{resposta.p67}}+{{resposta.p68}}+{{resposta.p69}}+{{resposta.p70}}+{{resposta.p71}})/6),
+        'Lazer': (({{resposta.p72}}+{{resposta.p73}}+{{resposta.p74}}+{{resposta.p75}}+{{resposta.p76}}+{{resposta.p77}})/6),
+        'Felicidade': (({{resposta.p78}}+{{resposta.p79}}+{{resposta.p80}}+{{resposta.p81}}+{{resposta.p82}}+{{resposta.p83}}+{{resposta.p84}})/7),
+        'Espiritual': (({{resposta.p85}}+{{resposta.p86}}+{{resposta.p87}}+{{resposta.p88}}+{{resposta.p89}}+{{resposta.p90}}+{{resposta.p91}}+{{resposta.p92}})/8)
+    };
+
+    // 🎯 LINHA DE REFERÊNCIA (6.5)
+    const linhaReferencia = Array(Object.keys(dadosMap).length).fill(6.5);
+
+    // Preenche a lista lateral
+    const lista = document.getElementById('listaMedias');
+    Object.keys(dadosMap).forEach(label => {
+        const valor = dadosMap[label].toFixed(1);
+        lista.innerHTML += `<li class="d-flex justify-content-between border-bottom py-1">
+            <span>${label}</span> <span class="fw-bold text-primary">${valor}</span>
+        </li>`;
+    });
+
+    
+
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: Object.keys(dadosMap),
+            datasets: [
+                {
+                    label: 'Meu Equilíbrio Atual',
+                    data: Object.values(dadosMap),
+                    backgroundColor: 'rgba(25, 135, 84, 0.2)', 
+                    borderColor: 'rgb(25, 135, 84)',
+                    borderWidth: 3,
+                    pointBackgroundColor: 'rgb(25, 135, 84)',
+                    pointRadius: 5,
+                    zIndex: 2
+                },
+                {
+                    label: 'Referência Terapêutica (6.5)',
+                    data: linhaReferencia,
+                    backgroundColor: 'transparent', 
+                    borderColor: 'rgba(220, 53, 69, 0.7)', 
+                    borderWidth: 2,
+                    borderDash: [5, 5], 
+                    pointRadius: 0,
+                    fill: false,
+                    zIndex: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0,
+                    max: 10,
+                    ticks: { stepSize: 2, display: false },
+                    pointLabels: { font: { size: 12, weight: 'bold' } }
+                }
+            },
+            plugins: {
+                legend: { 
+                    position: 'top',
+                    labels: { usePointStyle: true }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

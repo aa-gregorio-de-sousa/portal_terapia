@@ -1,0 +1,161 @@
+{% extends 'dashboard.html' %}
+
+{% block head %}
+    {{ parent() }}
+    <style>
+        /* DOUTRINA DE SIMETRIA: BOTÕES DE TOPO */
+        .btn-comando-topo {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            width: 100%;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        /* BOTÕES DE AÇÃO NA TABELA */
+        .btn-tabela-comando {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            height: 38px;
+            width: 110px; /* Largura idêntica para Editar e Deletar */
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        /* BADGES DE STATUS (TEXTO COMPLETO) */
+        .badge-status-full {
+            font-size: 0.75rem;
+            padding: 0.5em 0.8em;
+            min-width: 100px;
+            display: inline-block;
+        }
+
+        /* BADGES DE NOTIFICAÇÃO (CRISTALINAS) */
+        .notif-indicador {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 992px) {
+            .btn-comando-topo { font-size: 0.65rem; height: 42px; }
+            .stack-mobile { display: flex; flex-direction: column; gap: 5px; width: 100%; align-items: center; }
+            .btn-tabela-comando { width: 100%; max-width: 160px; }
+            .notif-indicador { font-size: 0.7rem; padding: 2px 6px; }
+        }
+    </style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="px-2">
+    {{ flash() }}
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-xl-4 text-center text-xl-start">
+                <h5 class="card-title mb-0 text-primary fw-bold">
+                    <i class="fas fa-calendar-day me-2"></i>{{ titulo }}
+                </h5>
+            </div>
+            
+            <div class="col-12 col-xl-8">
+                <div class="row g-2">
+                    <div class="col-6 col-md-3"><a href="{{ url('admin/sessoes/listar') }}" class="btn btn-primary shadow-sm btn-comando-topo text-white">FREQUÊNCIA</a></div>
+                    <div class="col-6 col-md-3"><a href="{{ url('admin/sessoes/agenda') }}" class="btn btn-warning shadow-sm btn-comando-topo text-dark">MÊS</a></div>
+                    <div class="col-6 col-md-3"><a href="{{ url('admin/sessoes/calendario') }}" class="btn btn-success shadow-sm btn-comando-topo text-white">CALENDÁRIO</a></div>
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url('admin/sessoes/disparar-dia') }}" class="btn btn-dark shadow-sm btn-comando-topo" onclick="return confirm('Confirmar disparos em massa, Major?')">
+                            <i class="fas fa-bullhorn me-1 text-warning"></i> NOTIFICAR
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body p-0 p-md-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Hora</th>
+                        <th>Paciente</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">24h</th>
+                        <th class="text-center">2h</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sessao in sessoes %}
+                    <tr>
+                        <td class="ps-3 fw-bold text-primary">{{ sessao.data_hora|date('H:i') }}</td>
+                        <td><div class="fw-bold">{{ sessao.nome_paciente }}</div></td>
+                        
+                        <td class="text-center">
+                            {% if sessao.status == 'agendada' %}
+                                <span class='badge bg-warning text-dark badge-status-full'>Agendada</span>
+                            {% elseif sessao.status == 'confirmada' %}
+                                <span class='badge bg-success badge-status-full'>Confirmada</span>
+                            {% elseif sessao.status == 'realizada' %}
+                                <span class='badge bg-primary badge-status-full'>Realizada</span>
+                            {% elseif sessao.status == 'cancelada' %}
+                                <span class='badge bg-danger badge-status-full'>Cancelada</span>
+                            {% else %}
+                                <span class='badge bg-secondary badge-status-full'>{{ sessao.status|capitalize }}</span>
+                            {% endif %}
+                        </td>
+                        
+                        <td class="text-center">
+                            {% if sessao.notificado_24h %}
+                                <span class="notif-indicador bg-success text-white"><i class="fas fa-check"></i> SIM</span>
+                            {% else %}
+                                <span class="notif-indicador bg-light text-muted border"><i class="fas fa-clock"></i> NÃO</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            {% if sessao.notificado_2h %}
+                                <span class="notif-indicador bg-success text-white"><i class="fas fa-check"></i> SIM</span>
+                            {% else %}
+                                <span class="notif-indicador bg-light text-muted border"><i class="fas fa-clock"></i> NÃO</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            <div class="stack-mobile d-md-flex justify-content-center gap-2">
+                                <a href="{{ url('admin/sessoes/editar_sessao/' ~ sessao.id) }}" class="btn btn-info text-white shadow-sm btn-tabela-comando">
+                                    <i class="fas fa-edit"></i> EDITAR
+                                </a>
+                                <a href="javascript:void(0)" onclick="confirmarExclusao('{{ url('admin/sessoes/deletar_sessao/' ~ sessao.id) }}')" class="btn btn-danger text-white shadow-sm btn-tabela-comando">
+                                    <i class="fas fa-trash"></i> DELETAR
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmarExclusao(url) {
+    if (confirm('Deseja abortar esta sessão permanentemente, Major?')) {
+        window.location.href = url;
+    }
+}
+</script>
+{% endblock %}

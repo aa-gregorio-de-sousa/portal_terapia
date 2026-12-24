@@ -1,0 +1,95 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">{{ financeiro.id ? 'Editar' : 'Novo' }} Lançamento Financeiro</h5>
+        </div>
+        {{ flash() }}
+        <div class="card-body">
+            <form method="post" action="{{ url('admin/financeiro/cadastrar') }}">
+                
+                <h6 class="text-primary mb-3"><i class="fas fa-file-invoice-dollar me-2"></i>Detalhes da Movimentação</h6>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="tipo" class="form-label">Tipo de Operação: <span class="text-danger">*</span></label>
+                        <select name="tipo" id="tipo" class="form-select" required>
+                            <option value="receita" {{ financeiro.tipo == 'receita' ? 'selected' : '' }}>Receita (Entrada)</option>
+                            <option value="despesa" {{ financeiro.tipo == 'despesa' ? 'selected' : '' }}>Despesa (Saída)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="paciente_id" class="form-label">Paciente Associado (Opcional):</label>
+                        <select name="paciente_id" id="paciente_id" class="form-select">
+                            <option value="">-- Lançamento Geral --</option>
+                            {% for paciente in pacientes %}
+                                <option value="{{ paciente.id }}" {{ financeiro.paciente_id == paciente.id ? 'selected' : '' }}>
+                                    {{ paciente.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="classe" class="form-label">Classe: <span class="text-danger">*</span></label>
+                        <input type="text" name="classe" id="classe" class="form-control" list="classes_sugeridas" value="{{ financeiro.classe }}" required placeholder="Ex: Sessão, Aluguer, Imposto">
+                        <datalist id="classes_sugeridas">
+                            <option value="Mensalidade">
+                            <option value="Aluguel">
+                            <option value="Marketing">
+                            <option value="Energia/Água">
+                            <option value="Softwares/Ferramentas">
+                        </datalist>
+                    </div>
+
+                    <div class="col-md-8 mb-3">
+                        <label for="descricao" class="form-label">Descrição: <span class="text-danger">*</span></label>
+                        <input type="text" name="descricao" id="descricao" class="form-control" value="{{ financeiro.descricao }}" required>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label for="valor" class="form-label">Valor (R$): <span class="text-danger">*</span></label>
+                        <input type="text" name="valor" id="valor" class="form-control" value="{{ financeiro.valor }}" required>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label for="data_vencimento" class="form-label">Vencimento: <span class="text-danger">*</span></label>
+                        <input type="date" name="data_vencimento" id="data_vencimento" class="form-control" value="{{ financeiro.data_vencimento | default('now' | date('Y-m-d')) }}" required>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label for="status" class="form-label">Status: <span class="text-danger">*</span></label>
+                        <select name="status" id="status" class="form-select" required>
+                            <option value="pendente" {{ financeiro.status == 'pendente' ? 'selected' : '' }}>Pendente</option>
+                            <option value="pago" {{ financeiro.status == 'pago' ? 'selected' : '' }}>Pago / Recebido</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label for="metodo_pagamento" class="form-label">Método:</label>
+                        <select name="metodo_pagamento" id="metodo_pagamento" class="form-select">
+                            <option value="pix" {{ financeiro.metodo_pagamento == 'pix' ? 'selected' : '' }}>PIX</option>
+                            <option value="cartao" {{ financeiro.metodo_pagamento == 'cartao' ? 'selected' : '' }}>Cartão</option>
+                            <option value="dinheiro" {{ financeiro.metodo_pagamento == 'dinheiro' ? 'selected' : '' }}>Dinheiro</option>
+                            <option value="transferencia" {{ financeiro.metodo_pagamento == 'transferencia' ? 'selected' : '' }}>Transferência</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-end">
+                    <a href="{{ url('admin/financeiro/listar') }}" class="btn btn-light border me-2">Cancelar</a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-save me-2"></i>{{ financeiro.id ? 'Atualizar' : 'Salvar' }} Lançamento
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,371 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">{{ paciente.id ? 'Edição' : 'Cadastro' }} de Paciente</h5>
+        </div>
+        {{ flash() }}
+        <div class="card-body">
+
+            <form method="post" action="">
+                
+                {# === SEÇÃO 1: DADOS PESSOAIS E BÁSICOS === #}
+                <h6 class="text-primary mb-3"><i class="fas fa-user me-2"></i>Informações Pessoais</h6>
+                
+                {# NOVO: CAMPO DE SELEÇÃO DO USUÁRIO ASSOCIADO #}
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <label for="usuario_id" class="form-label">Usuário (Paciente) Associado: <span class="text-danger">*</span></label>
+                        <select name="usuario_id" id="usuario_id" class="form-select" required>
+                            <option value="">-- Selecione o Usuário/Paciente --</option>
+                            {% for usuario in usuarios | default([]) %}
+                                <option 
+                                    value="{{ usuario.id }}" 
+                                    {{ (paciente.usuario_id ?? '') == usuario.id ? 'selected' : '' }}
+                                >
+                                    {{ usuario.nome }} ({{ usuario.email }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">
+                            Por favor, selecione um usuário/paciente.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    {# NOME: AGORA APENAS LEITURA E PREENCHIDO VIA JS #}
+                    <div class="col-md-6 mb-3">
+                        <label for="nome" class="form-label">Nome Completo (Automático)</label>
+                        <input type="text" class="form-control" id="nome" name="nome"
+                               value="{{ paciente.nome ?? '' }}" readonly>
+                        <div class="form-text text-muted">Preenchido automaticamente pelo Usuário/Paciente selecionado.</div>
+                    </div>
+
+                    {# EMAIL: AGORA APENAS LEITURA E PREENCHIDO VIA JS #}
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label">E-mail (Automático)</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ paciente.email ?? '' }}" readonly>
+                        <div class="form-text text-muted">Preenchido automaticamente pelo Usuário/Paciente selecionado.</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="data_nascimento" class="form-label">Data de Nascimento</label>
+                        <input type="date" class="form-control" id="data_nascimento" name="data_nascimento"
+                               value="{{ paciente.data_nascimento ?? '' }}">
+                    </div>
+
+                    <div class="col-md-2 mb-3">
+                        <label for="idade" class="form-label">Idade (Calculada)</label>
+                        <input type="number" class="form-control" id="idade" name="idade" min="0" max="150"
+                               value="{{ paciente.idade ?? '' }}" readonly>
+                        <div class="form-text text-muted">Calculado automaticamente.</div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label for="estado_civil_id" class="form-label">Estado Civil</label>
+                        <select class="form-select" id="estado_civil_id" name="estado_civil_id">
+                            <option value="">-- Selecione --</option>
+                            {% for estado in estados_civis | default([]) %}
+                                <option value="{{ estado.id }}"
+                                        {{ (paciente.estado_civil_id ?? '') == estado.id ? 'selected' : '' }}>
+                                    {{ estado.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="religiao" class="form-label">Religião</label>
+                        <input type="text" class="form-control" id="religiao" name="religiao"
+                               value="{{ paciente.religiao ?? '' }}">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="orientacao_sexual_id" class="form-label">Orientação Sexual</label>
+                        <select class="form-select" id="orientacao_sexual_id" name="orientacao_sexual_id">
+                            <option value="">-- Selecione --</option>
+                            {% for orientacao in orientacoes_sexuais | default([]) %}
+                                <option value="{{ orientacao.id }}"
+                                        {{ (paciente.orientacao_sexual_id ?? '') == orientacao.id ? 'selected' : '' }}>
+                                    {{ orientacao.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="escolaridade_id" class="form-label">Escolaridade</label>
+                        <select class="form-select" id="escolaridade_id" name="escolaridade_id">
+                            <option value="">-- Selecione --</option>
+                            {% for nivel in escolaridades | default([]) %}
+                                <option value="{{ nivel.id }}"
+                                        {{ (paciente.escolaridade_id ?? '') == nivel.id ? 'selected' : '' }}>
+                                    {{ nivel.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="profissao" class="form-label">Profissão</label>
+                        <input type="text" class="form-control" id="profissao" name="profissao"
+                               value="{{ paciente.profissao ?? '' }}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="cargo_ocupacao" class="form-label">Cargo/Ocupação Atual</label>
+                    <input type="text" class="form-control" id="cargo_ocupacao" name="cargo_ocupacao"
+                           value="{{ paciente.cargo_ocupacao ?? '' }}">
+                </div>
+
+                <hr>
+
+                {# === SEÇÃO 2: HISTÓRICO FAMILIAR/CLÍNICO === #}
+                <h6 class="text-primary mb-3"><i class="fas fa-notes-medical me-2"></i>Histórico e Filhos</h6>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="tem_filhos" class="form-label">Tem filhos?</label>
+                        <select class="form-select" id="tem_filhos" name="tem_filhos">
+                            {% set tem_filhos_val = paciente.tem_filhos ?? 'Não' %}
+                            <option value="Não" {{ tem_filhos_val == 'Não' ? 'selected' : '' }}>Não</option>
+                            <option value="Sim" {{ tem_filhos_val == 'Sim' ? 'selected' : '' }}>Sim</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="quantos_filhos" class="form-label">Quantos filhos?</label>
+                        <input type="number" class="form-control" id="quantos_filhos" name="quantos_filhos" min="0"
+                               value="{{ paciente.quantos_filhos ?? 0 }}">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="ja_fez_psicoterapia" class="form-label">Já fez Psicoterapia?</label>
+                        <select class="form-select" id="ja_fez_psicoterapia" name="ja_fez_psicoterapia">
+                            {% set ja_fez_psico_val = paciente.ja_fez_psicoterapia ?? 'Não' %}
+                            <option value="Não" {{ ja_fez_psico_val == 'Não' ? 'selected' : '' }}>Não</option>
+                            <option value="Sim" {{ ja_fez_psico_val == 'Sim' ? 'selected' : '' }}>Sim</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="psicoterapia_periodo" class="form-label">Período da Psicoterapia (Se sim)</label>
+                        <input type="text" class="form-control" id="psicoterapia_periodo" name="psicoterapia_periodo"
+                               value="{{ paciente.psicoterapia_periodo ?? '' }}">
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="consultou_psiquiatra_neurologista" class="form-label">Já se consultou com Psiquiatra/Neurologista?</label>
+                    <select class="form-select" id="consultou_psiquiatra_neurologista" name="consultou_psiquiatra_neurologista">
+                        {% set consultou_psi_val = paciente.consultou_psiquiatra_neurologista ?? 'Não' %}
+                        <option value="Não" {{ consultou_psi_val == 'Não' ? 'selected' : '' }}>Não</option>
+                        <option value="Sim" {{ consultou_psi_val == 'Sim' ? 'selected' : '' }}>Sim</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="uso_medicacao" class="form-label">Faz uso de alguma medicação atualmente?</label>
+                    <select class="form-select" id="uso_medicacao" name="uso_medicacao">
+                        {% set uso_med_val = paciente.uso_medicacao ?? 'Não' %}
+                        <option value="Não" {{ uso_med_val == 'Não' ? 'selected' : '' }}>Não</option>
+                        <option value="Sim" {{ uso_med_val == 'Sim' ? 'selected' : '' }}>Sim</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="quais_medicacoes" class="form-label">Quais medicações? (Se sim)</label>
+                    <input type="text" class="form-control" id="quais_medicacoes" name="quais_medicacoes"
+                           value="{{ paciente.quais_medicacoes ?? '' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="doenca_problema_fisico" class="form-label">Possui alguma doença ou problema físico relevante?</label>
+                    <textarea class="form-control" id="doenca_problema_fisico" name="doenca_problema_fisico" rows="2">{{ paciente.doenca_problema_fisico ?? '' }}</textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="queixa_principal" class="form-label">Queixa Principal (Motivo da busca pela terapia)</label>
+                    <textarea class="form-control" id="queixa_principal" name="queixa_principal" rows="3">{{ paciente.queixa_principal ?? '' }}</textarea>
+                    <small class="form-text text-muted">Descreva em poucas linhas o principal motivo da consulta.</small>
+                </div>
+
+                <hr>
+
+                {# === SEÇÃO 3: HÁBITOS E VÍCIOS (LISTAS SUSPENSAS - IDs) === #}
+                <h6 class="text-primary mb-3"><i class="fas fa-cocktail me-2"></i>Hábitos (Frequência)</h6>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="bebida_alcoolica_freq_id" class="form-label">Uso de bebida alcóolica</label>
+                        <select class="form-select" id="bebida_alcoolica_freq_id" name="bebida_alcoolica_freq_id">
+                            <option value="">-- Selecione --</option>
+                            {% for freq in frequencias | default([]) %}
+                                <option value="{{ freq.id }}"
+                                        {{ (paciente.bebida_alcoolica_freq_id ?? '') == freq.id ? 'selected' : '' }}>
+                                    {{ freq.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="cigarro_freq_id" class="form-label">Uso de cigarro</label>
+                        <select class="form-select" id="cigarro_freq_id" name="cigarro_freq_id">
+                            <option value="">-- Selecione --</option>
+                            {% for freq in frequencias | default([]) %}
+                                <option value="{{ freq.id }}"
+                                        {{ (paciente.cigarro_freq_id ?? '') == freq.id ? 'selected' : '' }}>
+                                    {{ freq.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="droga_ilicita_freq_id" class="form-label">Uso de drogas ilícitas</label>
+                        <select class="form-select" id="droga_ilicita_freq_id" name="droga_ilicita_freq_id">
+                            <option value="">-- Selecione --</option>
+                            {% for freq in frequencias | default([]) %}
+                                <option value="{{ freq.id }}"
+                                        {{ (paciente.droga_ilicita_freq_id ?? '') == freq.id ? 'selected' : '' }}>
+                                    {{ freq.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <hr>
+
+                {# === SEÇÃO 4: CONTATO E LOCALIZAÇÃO === #}
+                <h6 class="text-primary mb-3"><i class="fas fa-map-marker-alt me-2"></i>Contato e Endereço</h6>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="telefone" class="form-label">Telefone (Whatsapp)</label>
+                        <input type="text" class="form-control" id="telefone" name="telefone"
+                               value="{{ paciente.telefone ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="onde_encontrou_indicacao" class="form-label">Como encontrou a indicação?</label>
+                        <input type="text" class="form-control" id="onde_encontrou_indicacao" name="onde_encontrou_indicacao"
+                               value="{{ paciente.onde_encontrou_indicacao ?? '' }}">
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="endereco" class="form-label">Endereço Completo</label>
+                    <input type="text" class="form-control" id="endereco" name="endereco"
+                           value="{{ paciente.endereco ?? '' }}">
+                </div>
+                
+                <hr>
+
+                {# === SEÇÃO 5: CONTATO DE EMERGÊNCIA === #}
+                <h6 class="text-primary mb-3"><i class="fas fa-ambulance me-2"></i>Contato de Emergência</h6>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="nome_contato_emergencia" class="form-label">Nome do Contato</label>
+                        <input type="text" class="form-control" id="nome_contato_emergencia" name="nome_contato_emergencia"
+                               value="{{ paciente.nome_contato_emergencia ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="telefone_contato_emergencia" class="form-label">Telefone do Contato</label>
+                        <input type="text" class="form-control" id="telefone_contato_emergencia" name="telefone_contato_emergencia"
+                               value="{{ paciente.telefone_contato_emergencia ?? '' }}">
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="grau_parentesco_emergencia" class="form-label">Grau de Parentesco</label>
+                        <input type="text" class="form-control" id="grau_parentesco_emergencia" name="grau_parentesco_emergencia"
+                               value="{{ paciente.grau_parentesco_emergencia ?? '' }}">
+                    </div>
+                </div>
+                
+                <hr>
+
+                {# === SEÇÃO 6: OBSERVAÇÕES E RODAPÉ === #}
+                <div class="mb-3">
+                    <label for="observacoes" class="form-label">Observações Adicionais (Restrições, Notas, etc.)</label>
+                    <textarea class="form-control" id="observacoes" name="observacoes" rows="3">{{ paciente.observacoes ?? '' }}</textarea>
+                </div>
+                
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url('admin/pacientes/listar') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Voltar para a Lista
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i> Salvar Paciente
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+    {% block js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const usuarioSelect = document.getElementById('usuario_id');
+            const nomeInput = document.getElementById('nome');
+            const emailInput = document.getElementById('email');
+            
+            // Esta é a lista de usuários injetada pelo Twig (no servidor) no JavaScript (para o navegador).
+            const usuariosData = [
+                {% for usuario in usuarios | default([]) %}
+                    { 
+                        id: {{ usuario.id }}, 
+                        // Usamos o filtro 'e('js')' para garantir que nomes com caracteres especiais (como aspas) não quebrem o JavaScript.
+                        nome: '{{ usuario.nome | e('js') }}', 
+                        email: '{{ usuario.email | e('js') }}' 
+                    },
+                {% endfor %}
+            ];
+
+            function preencherCampos() {
+                const selectedId = parseInt(usuarioSelect.value);
+                
+                // Se o valor for inválido ou for a opção padrão vazia, limpamos os campos.
+                if (isNaN(selectedId) || usuarioSelect.value === "") {
+                    nomeInput.value = '';
+                    emailInput.value = '';
+                    return;
+                }
+
+                const usuarioSelecionado = usuariosData.find(u => u.id === selectedId);
+
+                if (usuarioSelecionado) {
+                    nomeInput.value = usuarioSelecionado.nome;
+                    emailInput.value = usuarioSelecionado.email;
+                } else {
+                    nomeInput.value = '';
+                    emailInput.value = '';
+                }
+            }
+
+            // Chama a função toda vez que o valor do dropdown mudar
+            usuarioSelect.addEventListener('change', preencherCampos);
+            
+            // Chama a função uma vez ao carregar a página (importante na Edição)
+            preencherCampos();
+        });
+    </script>
+    {% endblock %}
+{% endblock %}
+

@@ -1,0 +1,49 @@
+<div class="btn-group">
+  
+    {# ITENS VISÍVEIS SOMENTE PARA USUÁRIOS (LEVEL >= 2) #}
+    {% if usuario().level >= 2 %}
+    <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        Menu de Admin
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="{{ url('admin/usuarios/listar') }}">Usuários</a></li>
+        <li><a class="dropdown-item" href="{{ url('admin/pacientes/listar') }}">Prontuários de Pacientes</a></li>
+        <li><a class="dropdown-item" href="{{ url('admin/sessoes/listar') }}">Sessões Agendadas</a></li>
+        <li><a class="dropdown-item" href="{{ url('admin/rodadavida_respostas/listar') }}">Respostas da Rodas da Vida</a></li>
+        <li><a class="dropdown-item" href="{{ url('admin/categorias/listar') }}">Categorias</a></li>
+        <li><a class="dropdown-item" href="{{ url('admin/posts/listar') }}">Posts</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <a class="dropdown-item text-danger" href="{{ url('admin/sair') }}">
+                <i class="fas fa-sign-out-alt me-2"></i>Sair
+            </a>
+        </li>
+    </ul>
+    {% endif %}
+
+    {# ITENS VISÍVEIS SOMENTE PARA USUÁRIOS (LEVEL 1) #}
+    {% if usuario().level == 1 %}
+    <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        Menu do Paciente
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><h6 class="dropdown-header">Meu Portal</h6></li>
+        <li>
+            <a class="dropdown-item" href="{{ url('usuarios/area_do_usuario') }}">
+                <i class="fas fa-home me-2"></i>Minha Área
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item" href="#">
+                <i class="fas fa-calendar-alt me-2"></i>Agendamentos
+            </a>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <a class="dropdown-item text-danger" href="{{ url('admin/sair') }}">
+                <i class="fas fa-sign-out-alt me-2"></i>Sair
+            </a>
+        </li>
+    </ul>
+    {% endif %}
+</div>

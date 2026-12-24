@@ -1,0 +1,32 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>ALTERAR MEU E-MAIL</h5>
+                </div>
+                <div class="card-body p-4">
+                    {# 🎯 CORREÇÃO: Action estanque para a rota de usuários #}
+                    <form action="{{ url('usuarios/alterar-email') }}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">E-mail Atual</label>
+                            <input type="text" class="form-control bg-light" value="{{ usuario.email }}" readonly>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Novo Endereço de E-mail</label>
+                            <input type="email" name="email" class="form-control form-control-lg" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold">ATUALIZAR E-MAIL</button>
+                            <a href="{{ url('usuarios/area_do_usuario') }}" class="btn btn-outline-secondary">Voltar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'dashboard.html' %}
+
+{% block head %}
+    {{ parent() }}
+    {# Motor do Radar Visual - FullCalendar 6 #}
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+    <style>
+        /* --- CALIBRAGEM DO RADAR --- */
+        #calendar {
+            background: #fff;
+            padding: 15px;
+            border-radius: 0 0 12px 12px;
+            min-height: 500px;
+        }
+
+        /* Estilização para botões do próprio Calendário */
+        .fc .fc-button-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            text-transform: capitalize;
+            font-size: 0.85rem;
+        }
+
+        .fc .fc-toolbar-title {
+            font-size: 1.2rem !important;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        /* Doutrina de Simetria: Botões de Navegação do Sistema */
+        .btn-comando-topo {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            width: 100%;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        /* AJUSTES MOBILE */
+        @media (max-width: 768px) {
+            .btn-comando-topo { font-size: 0.7rem; height: 42px; }
+            .fc .fc-toolbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .fc .fc-toolbar-title { font-size: 1rem !important; }
+            #calendar { padding: 5px; }
+        }
+    </style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="px-2">
+    {{ flash() }}
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-xl-4 text-center text-xl-start">
+                <h5 class="card-title mb-0 text-primary fw-bold">
+                    <i class="fas fa-calendar-alt me-2"></i>RADAR VISUAL
+                </h5>
+            </div>
+            
+            <div class="col-12 col-xl-8">
+                <div class="row g-2">
+                    <div class="col-4">
+                        <a href="{{ url('admin/sessoes/listar') }}" class="btn btn-outline-primary shadow-sm btn-comando-topo">
+                            <i class="fas fa-history me-1 d-none d-md-inline"></i> FREQ.
+                        </a>
+                    </div>
+                    <div class="col-4">
+                        <a href="{{ url('admin/sessoes/agenda-dia') }}" class="btn btn-outline-warning shadow-sm btn-comando-topo text-dark">
+                            <i class="fas fa-sun me-1 d-none d-md-inline"></i> HOJE
+                        </a>
+                    </div>
+                    <div class="col-4">
+                        <a href="{{ url('admin/sessoes/agenda') }}" class="btn btn-success shadow-sm btn-comando-topo">
+                            <i class="fas fa-list me-1 d-none d-md-inline"></i> AGENDA
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <div id="calendar"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ parent() }}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        if (!calendarEl) return;
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: window.innerWidth < 768 ? 'listMonth' : 'dayGridMonth', // No mobile inicia em lista para melhor visão
+            themeSystem: 'bootstrap5',
+            locale: 'pt-br',
+            buttonText: {
+                today: 'Hoje',
+                month: 'Mês',
+                week: 'Semana',
+                day: 'Dia',
+                list: 'Lista'
+            },
+            headerToolbar: { 
+                left: 'prev,next today', 
+                center: 'title', 
+                right: window.innerWidth < 768 ? 'listMonth,timeGridDay' : 'dayGridMonth,timeGridWeek,timeGridDay' 
+            },
+            
+            // Dados vindos do PHP
+            events: {{ eventos|json_encode()|raw }},
+            
+            eventClick: function(info) {
+                if(info.event.id) {
+                    // Ajustado para bater com a sua rota de edição
+                    window.location.href = '{{ url("admin/sessoes/editar_sessao/") }}' + info.event.id;
+                }
+            },
+            
+            handleWindowResize: true,
+            height: 'auto',
+            aspectRatio: 1.35,
+            
+            // Ajuste dinâmico ao girar o celular
+            windowResize: function(view) {
+                if (window.innerWidth < 768) {
+                    calendar.changeView('listMonth');
+                } else {
+                    calendar.changeView('dayGridMonth');
+                }
+            }
+        });
+        
+        calendar.render();
+    });
+</script>
+{% endblock %}

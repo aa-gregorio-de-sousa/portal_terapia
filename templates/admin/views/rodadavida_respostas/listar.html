@@ -1,0 +1,92 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2 text-primary"></i>Respostas da Roda da Vida (92 Pontos)
+        </h5>
+    </div>
+
+    {# --- FORMULÁRIO DE FILTRO TÁTICO --- #}
+    <div class="card-body border-top bg-light">
+        <form action="{{ url('admin/rodadavida_respostas/listar') }}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-bold small text-uppercase text-muted">Filtrar por Paciente</label>
+                <select name="paciente_id" class="form-select shadow-sm">
+                    <option value="">-- Todos os Pacientes --</option>
+                    {% for p in pacientes_lista %}
+                        <option value="{{ p.id }}" {{ filtro_selecionado == p.id ? 'selected' : '' }}>
+                            {{ p.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-dark w-100 shadow-sm">
+                    <i class="fas fa-filter me-2"></i>Filtrar
+                </button>
+            </div>
+            {% if filtro_selecionado %}
+            <div class="col-md-2">
+                <a href="{{ url('admin/rodadavida_respostas/listar') }}" class="btn btn-outline-secondary w-100 shadow-sm">
+                    Limpar
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    {# --- TABELA DE RESULTADOS --- #}
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center">ID</th>
+                        <th>Paciente/Prontuário</th>
+                        <th>Data da Resposta</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resposta in respostas %}
+                    <tr>
+                        <th class="text-center" scope="row">{{ resposta.id }}</th>
+                        {# Assumimos que o controlador populou o objeto resposta com o nome do paciente (join) #}
+                        <td class="ps-4 fw-bold text-primary">
+                            <a href="{{ url('admin/rodadavida_respostas/editar/' ~ resposta.paciente_id) }}" class="text-decoration-none">
+                                {{ resposta.paciente_nome ?? 'Paciente ID ' ~ resposta.paciente_id }}
+                            </a>
+                        </td>
+                        <td>
+                            <i class="far fa-calendar-alt me-1 text-muted"></i>
+                            {{ resposta.data_resposta | date('d/m/Y H:i') }}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group shadow-sm">
+                                <a href="{{ url('admin/rodadavida_respostas/visualizar/' ~ resposta.id) }}" class="btn btn-sm btn-info text-white" title="Ver Gráfico Radar">
+                                    <i class="fas fa-chart-pie me-1"></i> Gráfico
+                                </a>
+                                
+                                <a href="{{ url('admin/rodadavida_respostas/deletar/' ~ resposta.id) }}" class="btn btn-sm btn-danger" title="Deletar Registro" onclick="return confirm('ATENÇÃO: Deseja realmente eliminar este registro de 92 perguntas?')">
+                                    <i class="fas fa-trash me-1"></i> Deletar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {% if respostas is empty %}
+                    <tr>
+                        <td colspan="3" class="text-center py-5 text-muted">
+                            <i class="fas fa-info-circle me-2"></i>Nenhum registro encontrado para este critério.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

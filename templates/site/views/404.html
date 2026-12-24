@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{%block conteudo%}
+
+<div class="container my-5 text-center">
+    <h1 class="display-1 text-danger">404</h1>
+    <h2 class="text-primary mb-4">Página Não Encontrada</h2>
+    <p class="lead">Lamentamos, mas a página que você procura pode ter sido removida, alterado o nome ou está temporariamente indisponível.</p>
+    <a href="{{ url('') }}" class="btn btn-primary btn-lg mt-3">Voltar para a Home</a>
+</div>
+<div class="col-lg-3">
+    {% include 'sidebar.html' %}
+</div>
+
+{%endblock%}

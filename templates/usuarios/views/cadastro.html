@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block corpo %}
+<style>
+    /* Reaproveitando o DNA visual do login.html */
+    .fundo-cadastro {
+        background: radial-gradient(circle, #e0e4e7 0%, #cbd2d6 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .card-cadastro {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        padding: 40px;
+        width: 100%;
+        max-width: 500px;
+        text-align: center;
+    }
+    .input-group-custom { position: relative; margin-bottom: 15px; }
+    .input-custom {
+        border: 2px solid #e1e8ed;
+        border-radius: 30px;
+        padding: 12px 25px;
+        width: 100%;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+    .input-custom:focus { border-color: #3498db; }
+    .btn-cadastrar {
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 30px;
+        padding: 12px;
+        width: 100%;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        margin-top: 15px;
+    }
+</style>
+
+<div class="fundo-cadastro">
+    <div class="card-cadastro">
+        <h2 class="text-primary-custom fw-bold mb-4">CRIAR CONTA</h2>
+        
+        {{ flash() }}
+
+        <form action="{{ url('usuarios/cadastrar') }}" method="post">
+            <div class="input-group-custom">
+                <input type="text" name="nome" class="input-custom" placeholder="NOME COMPLETO" required>
+            </div>
+            
+            <div class="input-group-custom">
+                <input type="email" name="email" class="input-custom" placeholder="E-MAIL" required>
+            </div>
+
+            <div class="input-group-custom">
+                <input type="password" name="senha" class="input-custom" placeholder="SENHA" required minlength="8">
+            </div>
+            
+            <div class="input-group-custom">
+                <input type="password" name="confirmar_senha" class="input-custom" placeholder="CONFIRME SUA SENHA" required minlength="8">
+            </div>
+
+            {# 🛡️ Informativo de Senha Forte #}
+            <div class="alert alert-info py-2 px-3 mb-3 text-start" style="border-radius: 10px; font-size: 0.75rem;">
+                <strong>Segurança:</strong> Use 8+ caracteres, maiúsculas, números e símbolos.
+            </div>
+
+            <button type="submit" class="btn-cadastrar">FINALIZAR CADASTRO</button>
+        </form>
+        
+        <div class="mt-4">
+            <a href="{{ url('admin/login') }}" class="text-decoration-none small text-muted">Já tem conta? Entrar agora</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

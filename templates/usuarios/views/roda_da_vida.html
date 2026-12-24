@@ -1,0 +1,226 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="container mt-4 mb-5">
+    <a href="{{ url('usuarios/area_do_usuario') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Voltar ao Painel
+    </a>
+    <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white text-center py-3">
+            <h3 class="mb-0 fw-bold"><i class="fas fa-dharmachakra me-2"></i>AVALIAÇÃO RODA DA VIDA</h3>
+            <p class="mb-0 text-white-50">Responda às 92 questões para gerar seu gráfico de equilíbrio.</p>
+        </div>
+        <div class="card-body bg-light">
+            <form id="formRodaVida" action="{{ url('usuarios/roda-da-vida/salvar') }}" method="post">
+                <div class="accordion shadow-sm" id="accordionRoda">
+
+                    {# Escala Visual para os Sliders #}
+                    <datalist id="escala10">
+                        {% for i in 0..10 %}<option value="{{ i }}"></option>{% endfor %}
+                    </datalist>
+
+                    {# 🛰️ MAPEAMENTO DAS 92 PERGUNTAS (p1 a p92) POR CATEGORIA #}
+                    {% set categorias = {
+                        'saude': {
+                            'titulo': 'SAÚDE E DISPOSIÇÃO', 'icone': 'fa-heartbeat text-danger',
+                            'perguntas': {
+                                'p1': 'Como está sua saúde?', 'p2': 'Você é uma pessoa extremamente saudável?', 'p3': 'Como está sua disposição? E a sua energia?',
+                                'p4': 'Como é sua energia e vontade de viver ao acordar?', 'p5': 'Como é sua energia ao ir para o trabalho?', 'p6': 'Como é sua energia ao voltar para casa?',
+                                'p7': 'Como estão seus exames médicos?', 'p8': 'Como está o seu corpo fisicamente?', 'p9': 'Há algo que baixa seu nível de saúde?', 'p10': 'O que quer mudar para ter mais saúde?'
+                            }
+                        },
+                        'intelectual': {
+                            'titulo': 'DESENVOLVIMENTO INTELECTUAL', 'icone': 'fa-book text-dark',
+                            'perguntas': {
+                                'p11': 'Como está seu desenvolvimento intelectual?', 'p12': 'Você se considera inteligente?', 'p13': 'Você gosta de ler?',
+                                'p14': 'Você gosta de estudar?', 'p15': 'Como você aprende melhor?', 'p16': 'Você se considera estudioso(a)?',
+                                'p17': 'Colegas te acham intelectual?', 'p18': 'Queria possuir mais conhecimento?', 'p19': 'O que quer mudar para se desenvolver intelectualmente?'
+                            }
+                        },
+                        'emocional': {
+                            'titulo': 'EQUILÍBRIO EMOCIONAL', 'icone': 'fa-brain text-info',
+                            'perguntas': {
+                                'p20': 'Como está seu equilíbrio emocional?', 'p21': 'Você é emocionalmente equilibrado(a)?', 'p22': 'Você é estável ou instável?',
+                                'p23': 'Controla bem suas emoções?', 'p24': 'Pensa antes de falar?', 'p25': 'Você é uma pessoa resiliente?',
+                                'p26': 'Coisas te tiram do sério?', 'p27': 'Controla-se em situações desconfortáveis?', 'p28': 'O que quer mudar para ter mais equilíbrio?'
+                            }
+                        },
+                        'realizacao': {
+                            'titulo': 'REALIZAÇÃO E PROPÓSITO', 'icone': 'fa-bullseye text-secondary',
+                            'perguntas': {
+                                'p29': 'Você se sente realizado(a)?', 'p30': 'Você tem um propósito de vida?', 'p31': 'Relação entre realização pessoal e profissional?',
+                                'p32': 'O que falta para se sentir realizado(a)?', 'p33': 'O que falta para atingir seu propósito?', 'p34': 'Está caminhando para sua realização?',
+                                'p35': 'Está caminhando para seu propósito?', 'p36': 'O que fazer para se sentir mais realizado(a)?'
+                            }
+                        },
+                        'financas': {
+                            'titulo': 'RECURSOS FINANCEIROS', 'icone': 'fa-coins text-warning',
+                            'perguntas': {
+                                'p37': 'Como estão seus recursos financeiros?', 'p38': 'Sabe exatamente quanto gasta e ganha?', 'p39': 'Dinheiro é importante para você?',
+                                'p40': 'O quanto é feliz com o que ganha?', 'p41': 'O quanto ganha está bom? Quanto quer ganhar?', 'p42': 'Sua felicidade depende do dinheiro?',
+                                'p43': 'O que muda se tiver muito ou pouco dinheiro?', 'p44': 'O que quer fazer para melhorar suas finanças?'
+                            }
+                        },
+                        'social': {
+                            'titulo': 'RESPONSABILIDADE SOCIAL', 'icone': 'fa-hands-helping text-primary',
+                            'perguntas': {
+                                'p45': 'O que é responsabilidade social para você?', 'p46': 'Costuma fazer doações ou serviços gratuitos?', 'p47': 'Tem hábitos que ajudam o meio ambiente?',
+                                'p48': 'Contribui para uma sociedade melhor?', 'p49': 'Seu trabalho tem impacto social?', 'p50': 'Você acredita em igualdade social?',
+                                'p51': 'Gostaria de ajudar mais pessoas?', 'p52': 'O que quer mudar em relação à responsabilidade social?'
+                            }
+                        },
+                        'familia': {
+                            'titulo': 'FAMÍLIA', 'icone': 'fa-users text-primary',
+                            'perguntas': {
+                                'p53': 'Como é o relacionamento familiar?', 'p54': 'Existe amor e felicidade na família?', 'p55': 'Como sua família te vê?',
+                                'p56': 'Como se sente com sua família?', 'p57': 'Mantém contato frequente?', 'p58': 'Gostaria que sua família fosse diferente?',
+                                'p59': 'O que mudar entre você e sua família?'
+                            }
+                        },
+                        'amor': {
+                            'titulo': 'DESENVOLVIMENTO AMOROSO', 'icone': 'fa-heart text-danger',
+                            'perguntas': {
+                                'p60': 'Você tem um(a) parceiro(a)?', 'p61': 'Como é o relacionamento?', 'p62': 'Tem o relacionamento que gostaria?',
+                                'p63': 'Vocês têm intimidade?', 'p64': 'Se não tem, gostaria de ter?', 'p65': 'O que quer melhorar no relacionamento?'
+                            }
+                        },
+                        'vida_social': {
+                            'titulo': 'VIDA SOCIAL', 'icone': 'fa-comments text-info',
+                            'perguntas': {
+                                'p66': 'Como é sua vida social?', 'p67': 'Gosta de conversar com as pessoas?', 'p68': 'Frequenta eventos e locais públicos?',
+                                'p69': 'Costuma ir à casa de amigos?', 'p70': 'Tem facilidade em fazer novas amizades?', 'p71': 'O que quer mudar na sua vida social?'
+                            }
+                        },
+                        'lazer': {
+                            'titulo': 'CRIATIVIDADE E HOBBIES', 'icone': 'fa-palette text-secondary',
+                            'perguntas': {
+                                'p72': 'Você é criativo(a)?', 'p73': 'Quais seus hobbies e diversões?', 'p74': 'O que gosta de fazer nas horas vagas?',
+                                'p75': 'Qual a frequência dos seus hobbies?', 'p76': 'Consegue se divertir no trabalho?', 'p77': 'O que quer mudar no lazer e criatividade?'
+                            }
+                        },
+                        'felicidade': {
+                            'titulo': 'PLENITUDE E FELICIDADE', 'icone': 'fa-smile text-success',
+                            'perguntas': {
+                                'p78': 'O que é plenitude para você?', 'p79': 'Você se considera completamente feliz?', 'p80': 'O que faz para ser mais feliz diariamente?',
+                                'p81': 'Contribui para a felicidade alheia?', 'p82': 'Pode ser feliz independente dos eventos?', 'p83': 'O que falta para ser pleno(a)?',
+                                'p84': 'O que quer fazer para ser mais feliz?'
+                            }
+                        },
+                        'espiritual': {
+                            'titulo': 'ESPIRITUALIDADE', 'icone': 'fa-dove text-warning',
+                            'perguntas': {
+                                'p85': 'Tem fé em algo ou alguém?', 'p86': 'Tem fé em si mesmo(a)?', 'p87': 'Acredita em Deus?',
+                                'p88': 'Tem uma religião?', 'p89': 'Frequenta lugares sagrados?', 'p90': 'É uma pessoa espiritualizada?',
+                                'p91': 'Lê conteúdos sobre sua crença?', 'p92': 'O que fazer para evoluir espiritualmente?'
+                            }
+                        }
+                    } %}
+
+                    {% for cat_id, cat_info in categorias %}
+                    <div class="accordion-item border-0 mb-2 rounded shadow-sm">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-bold rounded" type="button" data-bs-toggle="collapse" data-bs-target="#sec{{ cat_id }}">
+                                <i class="fas {{ cat_info.icone }} me-3"></i> {{ loop.index }}. {{ cat_info.titulo }}
+                            </button>
+                        </h2>
+                        <div id="sec{{ cat_id }}" class="accordion-collapse collapse" data-bs-parent="#accordionRoda">
+                            <div class="accordion-body bg-white">
+                                {% for campo, pergunta in cat_info.perguntas %}
+                                <div class="mb-4 p-3 border-bottom">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label class="form-label mb-0 fw-semibold text-dark">{{ pergunta }}</label>
+                                        <span class="badge bg-primary fs-6" id="val_{{ campo }}">0</span>
+                                    </div>
+                                    <input type="range" name="{{ campo }}" class="form-range q-input" 
+                                           min="0" max="10" step="1" value="0" list="escala10" 
+                                           data-cat="{{ cat_id }}"
+                                           oninput="document.getElementById('val_{{ campo }}').innerText = this.value;">
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="row mt-5 align-items-center bg-white p-4 rounded shadow border mx-1">
+                    <div class="col-md-7">
+                        <div style="min-height: 450px;"><canvas id="chartRodaVida"></canvas></div>
+                    </div>
+                    <div class="col-md-5 text-center">
+                        <div class="alert alert-warning py-3 mb-4">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Atenção:</strong> Revise sua prévia no gráfico antes de confirmar o envio.
+                        </div>
+
+                        <div class="d-grid gap-3">
+                            <button type="button" class="btn btn-primary btn-lg fw-bold py-3 shadow" onclick="atualizarGrafico()">
+                                <i class="fas fa-sync-alt me-2"></i>CALCULAR PRÉVIA
+                            </button>
+                            
+                            <button type="submit" class="btn btn-success btn-lg fw-bold shadow-lg py-3">
+                                <i class="fas fa-check-circle me-2"></i>SALVAR AVALIAÇÃO
+                            </button>
+                            
+                            <a href="{{ url('usuarios/area_do_usuario') }}" class="btn btn-link text-muted">Cancelar e Sair</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let radarChart;
+
+function atualizarGrafico() {
+    // Ordem das fatias no gráfico radar
+    const categoriasIds = ['saude', 'intelectual', 'emocional', 'realizacao', 'financas', 'social', 'familia', 'amor', 'vida_social', 'lazer', 'felicidade', 'espiritual'];
+    const labels = ['Saúde', 'Intelectual', 'Emocional', 'Realização', 'Finanças', 'Sociedade', 'Família', 'Amor', 'Social', 'Lazer', 'Felicidade', 'Espiritual'];
+
+    const medias = categoriasIds.map(cat => {
+        const inputs = document.querySelectorAll(`[data-cat="${cat}"]`);
+        let soma = 0;
+        inputs.forEach(i => soma += parseInt(i.value));
+        return (soma / (inputs.length || 1)).toFixed(2);
+    });
+
+    const ctx = document.getElementById('chartRodaVida').getContext('2d');
+    if (radarChart) radarChart.destroy();
+
+    radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Equilíbrio da Vida',
+                data: medias,
+                backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 3,
+                pointRadius: 4,
+                pointBackgroundColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    min: 0,
+                    max: 10,
+                    ticks: { stepSize: 2, display: false },
+                    grid: { color: '#ddd' },
+                    pointLabels: { font: { size: 12, weight: 'bold' } }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+}
+document.addEventListener('DOMContentLoaded', atualizarGrafico);
+</script>
+{% endblock %}

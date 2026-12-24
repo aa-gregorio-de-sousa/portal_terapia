@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+
+{{ flash() }}
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-5 mb-4 mb-md-0">
+                <img src="{{ url('templates/site/assets/img/foto_gwy_2.png') }}" alt="Terapeuta" class="img-fluid rounded-4 shadow-lg border-5 border-white">
+            </div>
+            <div class="col-md-7">
+                <h1 class="display-4 fw-bold text-primary mb-3">Transforme sua jornada interior</h1>
+                <p class="lead text-muted mb-4">Apoio profissional para o seu autoconhecimento e bem-estar emocional. Vamos caminhar juntos?</p>
+                <a href="{{ url('') }}#contato" class="btn btn-primary btn-lg px-5 shadow">Agendar Consulta</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 text-center">
+    <div class="container">
+        <div class="max-w-4xl mx-auto mt-5 p-5 bg-blue-50 rounded-3 border-start border-primary border-4 shadow-sm">
+            <h3 class="text-primary fw-bold">Como está o equilíbrio da sua vida hoje?</h3>
+            <p>Faça o mapeamento gratuito da <strong>Roda da Vida</strong> e receba um panorama do seu momento atual.</p>
+            <a href="{{ url('roda-da-vida-aberta') }}" class="btn btn-outline-primary fw-bold px-4">RESPONDA GRATUITAMENTE</a>
+        </div>
+    </div>
+</section>
+
+<section id="diferenciais" class="py-5 text-center">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6 order-md-2 text-center">
+                <img src="{{ url('templates/site/assets/img/colagem_diferenciais.png') }}" class="img-fluid rounded shadow">
+            </div>
+            <div class="col-md-6 order-md-1">
+                <h2 class="text-primary fw-bold mb-4">Porque escolher o Gwy_Psicólogo</h2>
+                <ul class="list-unstyled">
+                    <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Metodologia humanizada e acolhedora.</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Foco em resultados práticos no dia a dia.</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-success me-2"></i> Suporte contínuo através do canal oficial de atendimentos (WhatsApp).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="areas_atuacao" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-primary-custom fw-bold mb-4 text-center">Áreas de Atuação</h2>
+        <div class="accordion shadow-sm" id="areas_atuacao">
+            {% for post in posts %}
+                {# Verificação Tática: Filtra apenas posts da categoria 'Áreas de Atuação' (ID 3) #}
+                {% if post.categoria_id == 3 and post.status==1 %}
+                <div class="accordion-item">
+                    <h5 class="accordion-header">
+                        <div class="p-3 fw-bold bg-white text-primary-custom border-bottom">
+                            <i class="fas fa-chevron-right me-2 opacity-50"></i>{{ post.titulo }}
+                        </div>
+                    </h5>
+                    <!--h2 class=\"accordion-header\">
+                        {# O ID aqui deve ser único, usamos o ID do post #}
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ post.id }}">
+                            {{ post.titulo }}
+                        </button>
+                    </h2>
+                    <div id="faq{{ post.id }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            {# No seu SQL a coluna de conteúdo se chama 'texto' #}
+                            {{ post.texto | raw }}
+                        </div>
+                    </div-->
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id ="depoimentos" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-primary-custom fw-bold mb-4 text-center">Depoimentos</h2>
+        <div class="accordion shadow-sm" id="depoimentos">
+            {% for post in posts %}
+                {# Verificação Tática: Filtra apenas posts da categoria 'Depoimentos' (ID 2) #}
+                {% if post.categoria_id == 2 and post.status==1 %}
+                <div class="accordion-item">
+                    <h2 class=\"accordion-header\">
+                        {# O ID aqui deve ser único, usamos o ID do post #}
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ post.id }}">
+                            {{ post.titulo }}
+                        </button>
+                    </h2>
+                    <div id="faq{{ post.id }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            {# No seu SQL a coluna de conteúdo se chama 'texto' #}
+                            {{ post.texto | raw }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="faq" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-primary-custom fw-bold mb-4 text-center">Perguntas Frequentes</h2>
+        <div class="accordion shadow-sm" id="faq">
+            {% for post in posts %}
+                {# Verificação Tática: Filtra apenas posts da categoria 'Perguntas' (ID 1) #}
+                {% if post.categoria_id == 1 %}
+                <div class="accordion-item">
+                    <h2 class=\"accordion-header\">
+                        {# O ID aqui deve ser único, usamos o ID do post #}
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ post.id }}">
+                            {{ post.titulo }}
+                        </button>
+                    </h2>
+                    <div id="faq{{ post.id }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            {# No seu SQL a coluna de conteúdo se chama 'texto' #}
+                            {{ post.texto | raw }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="redes_sociais" class="py-5 bg-white">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-11">
+                <div class="card p-4 shadow-sm border-0 bg-light">
+                    <h3 class="text-primary-custom fw-bold mb-4 text-center">Conecte-se com o Gwy</h3>
+                    
+                    <div class="row g-3">
+                        {# Instagram #}
+                        <div class="col-6 col-lg-4">
+                            <a href="https://www.instagram.com/gwy_psicologo" class="btn btn-outline-primary w-100 d-flex align-items-center gap-2 py-2 px-2" target="_blank">
+                                <img src="{{ url('templates/site/assets/img/logo_instagran.avif') }}" alt="Instagram" style="width: 32px; height: 32px; object-fit: contain;" class="rounded shadow-sm">
+                                <span class="small fw-bold">Instagram</span>
+                            </a>
+                        </div>
+
+                        {# WhatsApp #}
+                        <div class="col-6 col-lg-4">
+                            <a href="https://wa.me/+5527997412143" class="btn btn-outline-success w-100 d-flex align-items-center gap-2 py-2 px-2" target="_blank">
+                                <img src="{{ url('templates/site/assets/img/icone-watsapp.avif') }}" alt="WhatsApp" style="width: 32px; height: 32px; object-fit: contain;" class="rounded shadow-sm">
+                                <span class="small fw-bold">WhatsApp</span>
+                            </a>
+                        </div>
+
+                        {# YouTube #}
+                        <div class="col-6 col-lg-4">
+                            <a href="https://youtube.com/@gwypsonpsicologo8836" class="btn btn-outline-danger w-100 d-flex align-items-center gap-2 py-2 px-2" target="_blank">
+                                <img src="{{ url('templates/site/assets/img/logo_youtube.avif') }}" alt="YouTube" style="width: 32px; height: 32px; object-fit: contain;" class="rounded shadow-sm">
+                                <span class="small fw-bold">YouTube</span>
+                            </a>
+                        </div>
+
+                        {# Facebook #}
+                        <div class="col-6 col-lg-4">
+                            <a href="https://www.facebook.com/gwypsonpsicoach?mibextid=LQQJ4d" class="btn btn-outline-primary w-100 d-flex align-items-center gap-2 py-2 px-2" target="_blank">
+                                <img src="{{ url('templates/site/assets/img/logo_facebook.avif') }}" alt="Facebook" style="width: 32px; height: 32px; object-fit: contain;" class="rounded shadow-sm">
+                                <span class="small fw-bold">Facebook</span>
+                            </a>
+                        </div>
+
+                        {# Spotify #}
+                        <div class="col-6 col-lg-4">
+                            <a href="https://open.spotify.com/show/1McVxpljAYgHhbjSx0HnLO?si=9696e141a0624931" class="btn btn-outline-dark w-100 d-flex align-items-center gap-2 py-2 px-2" target="_blank">
+                                <img src="{{ url('templates/site/assets/img/logo_spotify.avif') }}" alt="Spotify" style="width: 32px; height: 32px; object-fit: contain;" class="rounded shadow-sm">
+                                <span class="small fw-bold">Spotify</span>
+                            </a>
+                        </div>
+
+                        {# Threads #}
+                        <div class="col-6 col-lg-4">
+                            <a href="https://www.threads.net/@gwy_psicologo" class="btn btn-outline-dark w-100 d-flex align-items-center gap-2 py-2 px-2" target="_blank">
+                                <img src="{{ url('templates/site/assets/img/logo_threads.avif') }}" alt="Threads" style="width: 32px; height: 32px; object-fit: contain;" class="rounded shadow-sm">
+                                <span class="small fw-bold">Threads</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="contato" class="py-5 bg-white">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card p-4 shadow-sm border-0">
+                    <h3 class="text-primary fw-bold mb-4 text-center">Fale com o Gwy</h3>
+                    
+                    <form action="{{ url('contato/enviar') }}" method="POST" class="p-4 bg-white rounded-4 shadow-sm border">
+                        
+                        {# Widget do Google reCAPTCHA com a sua chave oficial #}
+                        <div class="g-recaptcha mb-4" data-sitekey="6LeIPKIsAAAAANNUzLaw_YXJTfNieXZth2yUgRVd"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">Nome</label>
+                            <input type="text" name="nome" placeholder="Como você prefere de ser chamado?" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">E-mail de Contato</label>
+                            <input type="email" name="email" placeholder="exemplo@email.com" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">WhatsApp / Telefone</label>
+                            <input type="tel" name="telefone" id="tel_contato" placeholder="(00) 00000-0000" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">Sua Mensagem</label>
+                            <textarea name="mensagem" placeholder="Descreva brevemente como posso te ajudar..." class="form-control" rows="4" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm fw-bold">
+                            <i class="fas fa-paper-plane me-2"></i> ENVIAR MENSAGEM
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="col-lg-5">
+                {% include 'sidebar.html' %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .whatsapp-fixed {
+        position: fixed; bottom: 30px; right: 30px; z-index: 1000;
+        background-color: #25d366; color: white; width: 60px; height: 60px;
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        animation: pulse 2s infinite; text-decoration: none;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+        70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+    }
+
+    /* Garante que o movimento seja fluido */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Cria um "recuo" para o ID contato não ficar escondido atrás do menu fixo */
+    #contato {
+        scroll-margin-top: 100px; /* Ajuste esse valor conforme a altura do seu topo */
+    }
+</style>
+<a href="https://wa.me/+5527997412143" class="whatsapp-fixed" target="_blank">
+    <img src="{{ url('templates/site/assets/img/icone-watsapp_verde.avif') }}" 
+        alt="WhatsApp" 
+        style="width: 35px; height: 35px; object-fit: contain;" 
+        class="rounded shadow-sm">
+</a>
+<script>
+    document.querySelectorAll('.list-group-item').forEach(link => {
+        link.addEventListener('click', function(e) {
+            // Verifica se o link é uma âncora (começa com #)
+            if (this.hash !== "") {
+                const offcanvasElement = document.getElementById('offcanvasSidebar');
+                const instance = bootstrap.Offcanvas.getInstance(offcanvasElement);
+                if (instance) {
+                    instance.hide(); // Fecha a sidebar manualmente
+                }
+            }
+        });
+    });
+</script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script>
+    // Máscara Tática para o campo de telefone do formulário de contato
+    const telContato = document.getElementById('tel_contato');
+    if(telContato) {
+        telContato.addEventListener('input', function (e) {
+            var x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,5})(\d{0,4})/);
+            e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+        });
+    }
+</script>
+{% endblock %}

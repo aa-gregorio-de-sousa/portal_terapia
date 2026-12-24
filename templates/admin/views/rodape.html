@@ -1,0 +1,43 @@
+<footer class="mt-4 mb-3">
+    
+    {# 🛰️ ITENS VISÍVEIS SOMENTE PARA O COMANDO SUPREMO (LEVEL >=3) #}
+    {% if usuario().level >= 2 %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body text-center py-3">
+                <h5 class="card-title fw-bold text-primary mb-3">Acesso ao Banco de Dados</h5>
+                
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a href="https://sh00154.hostgator.com.br:2083/cpsess4257166755/3rdparty/phpMyAdmin/index.php" 
+                       target="_blank" 
+                       class="btn btn-primary shadow-sm px-4" 
+                       style="min-width: 160px; height: 45px; display: inline-flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-database me-2"></i> PHPMyAdmin
+                    </a>
+
+                    <a href="{{ url('admin/sair') }}" 
+                       class="btn btn-outline-danger shadow-sm px-4" 
+                       style="min-width: 160px; height: 45px; display: inline-flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-sign-out-alt me-2"></i> Sair
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {# 🛰️ ITENS VISÍVEIS SOMENTE PARA PACIENTES (LEVEL 1) #}
+    {% if usuario().level == 1 %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body text-center py-3">
+                <h5 class="card-title fw-bold mb-0">
+                    <i class="fa-solid fa-brain text-primary me-2"></i>Gwy_psicólogo
+                </h5>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-3">
+        <p class="text-muted" style="font-size: 0.7rem; letter-spacing: 1px;">
+            &copy; {{ "now"|date("Y") }} - Animus
+        </p>
+    </div>
+</footer>

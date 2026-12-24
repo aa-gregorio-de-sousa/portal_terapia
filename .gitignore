@@ -1,0 +1,25 @@
+# Configurações locais/produção e segredos
+sistema/config.php
+.env
+.env.*
+
+# Backups históricos, logs e arquivos gerados em runtime
+**/arquivo/
+arquivo/
+templates/admin/views/arquivos
+*_backup_*
+BACKUP_DNS_*.md
+*.log
+error_log
+log_disparos.txt
+webhook_confirm.txt
+webhook_errors.txt
+uploads/
+
+# Dependências e arquivos de sistema/servidor
+vendor/
+.well-known/
+__MACOSX/
+.DS_Store
+.vscode/
+default.html

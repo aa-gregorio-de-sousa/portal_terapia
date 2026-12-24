@@ -1,0 +1,175 @@
+{% extends 'dashboard.html' %}
+
+{% block head %}
+    {{ parent() }}
+    <style>
+        /* --- DOUTRINA DE SIMETRIA --- */
+        .btn-comando-topo {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            width: 100%;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        .btn-tabela-comando {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            height: 38px;
+            width: 110px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .texto-valor { font-family: 'Courier New', Courier, monospace; font-weight: bold; font-size: 1.1rem; white-space: nowrap; }
+        .badge-financeiro { font-weight: 600; letter-spacing: 0.5px; padding: 0.6em 1em; min-width: 90px; }
+
+        /* --- RESPONSIVIDADE MOBILE --- */
+        @media (max-width: 992px) {
+            .btn-comando-topo { font-size: 0.65rem; height: 42px; }
+            .col-classe, .col-vencimento { display: none; } /* Oculta colunas secundárias */
+            .stack-mobile { display: flex; flex-direction: column; gap: 5px; width: 100%; align-items: center; }
+            .btn-tabela-comando { width: 100%; }
+            .nav-mensal-container { flex-direction: column; gap: 10px; }
+        }
+    </style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="px-2">
+    {{ flash() }}
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-xl-5">
+                <h5 class="card-title mb-2 text-primary fw-bold text-center text-xl-start">
+                    <i class="fas fa-wallet me-2"></i>FINANCEIRO
+                </h5>
+                <div class="d-flex justify-content-center justify-content-xl-start align-items-center gap-2">
+                    <a href="{{ url('admin/financeiro/listar?mes=' ~ nav.ant_mes ~ '&ano=' ~ nav.ant_ano) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-chevron-left">ANTERIOR</i>
+                    </a>
+                    <span class="badge bg-primary px-3 py-2 text-uppercase shadow-sm">
+                        <i class="fas fa-calendar-alt me-1"></i> {{ titulo }}
+                    </span>
+                    <a href="{{ url('admin/financeiro/listar?mes=' ~ nav.prox_mes ~ '&ano=' ~ nav.prox_ano) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-chevron-right">POSTERIOR</i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-12 col-xl-7">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="{{ url('admin/financeiro/cadastrar') }}" class="btn btn-outline-secondary shadow-sm btn-comando-topo">
+                            <i class="fas fa-plus-circle me-1"></i> NOVO
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url('admin/financeiro/fluxo-anual') }}" class="btn btn-primary shadow-sm btn-comando-topo">
+                            <i class="fas fa-chart-bar me-1"></i> ANUAL
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body p-0 p-md-3">
+        {# 📊 CARDS DE RESUMO (Adaptáveis) #}
+        <div class="row g-2 px-3 mb-3">
+            <div class="col-4">
+                <div class="card border-0 bg-light shadow-sm">
+                    <div class="card-body p-2 text-center">
+                        <small class="text-muted fw-bold d-block text-uppercase" style="font-size: 0.6rem;">Receitas</small>
+                        <span class="text-success fw-bold small">R$ {{ resumo.receitas | number_format(2, ',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 bg-light shadow-sm">
+                    <div class="card-body p-2 text-center">
+                        <small class="text-muted fw-bold d-block text-uppercase" style="font-size: 0.6rem;">Despesas</small>
+                        <span class="text-danger fw-bold small">R$ {{ resumo.despesas | number_format(2, ',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 {{ resumo.saldo >= 0 ? 'bg-success text-white' : 'bg-danger text-white' }} shadow-sm">
+                    <div class="card-body p-2 text-center">
+                        <small class="fw-bold d-block text-uppercase opacity-75" style="font-size: 0.6rem;">Saldo</small>
+                        <span class="fw-bold small">R$ {{ resumo.saldo | number_format(2, ',', '.') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="col-vencimento">Data</th>
+                        <th class="text-center col-classe">Classe</th>
+                        <th>Descrição / Paciente</th>
+                        <th>Valor</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in lancamentos %}
+                    <tr>
+                        <td class="col-vencimento">{{ item.data_vencimento | date('d/m/Y') }}</td>
+                        <td class="text-center col-classe">
+                            <span class="badge bg-secondary small text-uppercase">{{ item.classe }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ item.descricao }}</div>
+                            <small class="text-muted d-block">{{ item.paciente_nome | default('Geral') }}</small>
+                            <small class="d-lg-none text-muted" style="font-size: 0.7rem;">Venc: {{ item.data_vencimento | date('d/m/y') }}</small>
+                        </td>
+                        <td>
+                            <span class="texto-valor {{ item.tipo == 'receita' ? 'text-success' : 'text-danger' }}">
+                                R$ {{ item.valor | number_format(2, ',', '.') }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge {{ item.status == 'pago' ? 'bg-success' : 'bg-warning text-dark' }} badge-financeiro">
+                                {{ item.status == 'pago' ? 'PAGO' : 'PENDENTE' }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="stack-mobile d-lg-flex justify-content-center gap-2">
+                                <a href="{{ url('admin/financeiro/editar/' ~ item.id) }}" class="btn btn-info text-white shadow-sm btn-tabela-comando">
+                                    <i class="fas fa-edit"></i> EDITAR
+                                </a>
+                                <a href="{{ url('admin/financeiro/deletar/' ~ item.id) }}" class="btn btn-danger shadow-sm btn-tabela-comando" onclick="return confirm('Confirmar exclusão?')">
+                                    <i class="fas fa-trash"></i> DELETAR
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white border-0 py-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <small class="text-muted fw-bold text-uppercase">Total: {{ total }} registro(s)</small>
+            <nav>{{ paginacao | raw }}</nav>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0 text-primary fw-bold">
+            <i class="fas fa-edit me-2"></i>{{ titulo }}
+        </h5>
+        <a href="{{ url('admin/sessoes/agenda') }}" class="btn btn-outline-secondary btn-sm">Voltar</a>
+    </div>
+    <div class="card-body">
+        <form action="{{ url('admin/sessoes/editar_sessao/' ~ sessao.id) }}" method="post">
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label class="form-label fw-bold">Paciente</label>
+                    <select name="paciente_id" class="form-select" required>
+                        {% for p in pacientes %}
+                            <option value="{{ p.id }}" {{ sessao.paciente_id == p.id ? 'selected' : '' }}>
+                                {{ p.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Data e Hora</label>
+                    <input type="datetime-local" name="data_hora" class="form-control" 
+                           value="{{ sessao.data_hora|date('Y-m-d\\TH:i') }}" required>
+                </div>
+        
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold">Status da Sessão</label>
+                    <select name="status" class="form-select">
+                        <option value="agendada" {{ sessao.status == 'agendada' ? 'selected' : '' }}>AGENDADA</option>
+                        <option value="confirmada" {{ sessao.status == 'confirmada' ? 'selected' : '' }}>CONFIRMADA</option>
+                        <option value="realizada" {{ sessao.status == 'realizada' ? 'selected' : '' }}>REALIZADA</option>
+                        <option value="cancelada" {{ sessao.status == 'cancelada' ? 'selected' : '' }}>CANCELADA</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            
+            {# PAINEL DE CONTROLE DE NOTIFICAÇÕES (DADOS TÁTICOS) #}
+            <div class="row bg-light p-3 rounded">
+                <div class="col-12 mb-2">
+                    <h6 class="text-muted fw-bold small text-uppercase">Controle de Notificações WhatsApp</h6>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="notificado_24h" id="notificado_24h" value="1" {{ sessao.notificado_24h ? 'checked' : '' }}>
+                        <label class="form-check-label" for="notificado_24h">Notificação de 24h Enviada</label>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="notificado_2h" id="notificado_2h" value="1" {{ sessao.notificado_2h ? 'checked' : '' }}>
+                        <label class="form-check-label" for="notificado_2h">Notificação de 2h Enviada</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end mt-4">
+                <button type="submit" class="btn btn-primary px-5 fw-bold">
+                    <i class="fas fa-save me-2"></i>GRAVAR ALTERAÇÕES
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

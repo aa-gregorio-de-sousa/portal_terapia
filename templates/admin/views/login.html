@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block corpo %}
+<style>
+    .fundo-login {
+        background: radial-gradient(circle, #e0e4e7 0%, #cbd2d6 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .card-login {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        padding: 30px 40px;
+        width: 100%;
+        max-width: 420px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .logo-login {
+        width: 100%;
+        max-width: 250px; /* Reduzi um pouco para dar elegância */
+        height: auto;
+        margin-bottom: 10px; /* Margem positiva para não encostar */
+        object-fit: contain;
+    }
+    .titulo-login {
+        color: #1a4567;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 25px;
+        text-transform: uppercase;
+        font-size: 1.1rem;
+        width: 100%;
+    }
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 15px;
+        width: 100%;
+    }
+    .input-custom {
+        border: 2px solid #e1e8ed;
+        border-radius: 30px;
+        padding: 12px 20px;
+        width: 100%;
+        outline: none;
+        color: #555;
+        transition: border-color 0.3s;
+    }
+    .input-custom:focus {
+        border-color: #3498db;
+    }
+    .check-icon {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #70c1b3;
+    }
+    .btn-entrar {
+        background: linear-gradient(to bottom, #3498db, #2980b9);
+        border: none;
+        border-radius: 30px;
+        color: white;
+        padding: 12px;
+        width: 100%;
+        font-weight: bold;
+        text-transform: uppercase;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        margin: 10px 0 20px 0;
+        cursor: pointer;
+    }
+    .links-footer {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+    }
+    .links-footer a {
+        color: #2980b9;
+        text-decoration: none;
+    }
+    .links-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="fundo-login">
+    <div class="card-login">
+        
+        <img src="{{ url('templates/admin/assets/img/animus_logo_v2.png') }}" 
+             alt="Animus Versão Beta" 
+             class="logo-login">
+        
+        <h2 class="titulo-login">Bem-vindo</h2>
+
+        {{ flash() }}
+
+        <form action="{{ url('admin/login') }}" method="post" style="width: 100%;">
+            <div class="input-group-custom">
+                <input type="email" name="email" class="input-custom" placeholder="E-MAIL" required>
+                <i class="fas fa-check-circle check-icon"></i>
+            </div>
+
+            <div class="input-group-custom">
+                <input type="password" name="senha" class="input-custom" placeholder="SENHA" required>
+                <i class="fas fa-check-circle check-icon"></i>
+            </div>
+
+            <div class="alert alert-info py-2 px-3 mb-3 text-start shadow-sm" style="border-radius: 15px; font-size: 0.7rem; border: 1px solid #d1d8dd; background-color: #f8f9fa;">
+                <p class="mb-1" style="color: #1a4567; font-weight: 600;">
+                    <i class="fas fa-shield-alt me-1"></i> Segurança:
+                </p>
+                <ul class="list-unstyled mb-0" style="color: #6c757d; line-height: 1.2;">
+                    <li><i class="fas fa-check me-1"></i> Mínimo 8 caracteres</li>
+                    <li><i class="fas fa-check me-1"></i> Maiúsculas, Números e Símbolos</li>
+                </ul>
+            </div>
+
+            <button type="submit" class="btn-entrar">Entrar</button>
+
+            <div class="links-footer">
+                <a href="{{ url('usuarios/esqueceu-senha') }}">Esqueceu a senha?</a>
+                <a href="{{ url('usuarios/cadastrar') }}">Criar conta</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<header class="p-3 bg-white shadow-sm sticky-top">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between">
+      <a href="{{ url('') }}" class="d-flex align-items-center mb-2 mb-lg-0 text-primary text-decoration-none fs-4 fw-bold">
+         <i class="fas fa-brain me-2"></i> {{ constant("SITE_NOME_2") }}
+      </a>
+      
+      <ul class="nav col-12 col-lg-auto mb-2 justify-content-center mb-md-0">
+        <li><a href="{{ url('') }}" class="nav-link px-3 text-dark fw-medium">Home</a></li>        
+        <li><a href="{{ url('sobre') }}" class="nav-link px-3 text-dark fw-medium">Sobre</a></li>
+        <li><a href="{{ url('') }}#contato" class="nav-link px-3 text-dark fw-medium">Atendimento</a></li>
+        <li><a href="{{ url('admin/dashboard') }}" class="btn btn-primary btn-sm ms-lg-3 px-4 rounded-pill">Área do Paciente</a>
+        <button class="btn btn-outline-primary btn-sm ms-2 rounded-pill" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSidebar" aria-controls="offcanvasSidebar">
+        <i class="fas fa-bars">Menu</i>
+        </button></li>
+      </ul>
+    </div>
+  </div>
+</header>

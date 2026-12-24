@@ -1,0 +1,132 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Registro em Protuário de Paciente</h5>
+        </div>
+        {{ flash() }}
+        <div class="card-body">
+
+            <form method="post" action="">
+                
+                {# === SEÇÃO 1: DADOS PESSOAIS E BÁSICOS === #}
+                <h6 class="text-primary mb-3"><i class="fas fa-user me-2"></i>Informações Pessoais</h6>
+                
+                {# NOVO: CAMPO DE SELEÇÃO DO USUÁRIO ASSOCIADO #}
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <label for="usuario_id" class="form-label">Usuário (Paciente) Associado: <span class="text-danger">*</span></label>
+                        <select name="usuario_id" id="usuario_id" class="form-select" required>
+                            <option value="">-- Selecione o Usuário/Paciente --</option>
+                            {% for usuario in usuarios | default([]) %}
+                                <option 
+                                    value="{{ usuario.id }}" 
+                                    {{ (paciente.usuario_id ?? '') == usuario.id ? 'selected' : '' }}
+                                >
+                                    {{ usuario.nome }} ({{ usuario.email }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="invalid-feedback">
+                            Por favor, selecione um usuário/paciente.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    {# NOME: AGORA APENAS LEITURA E PREENCHIDO VIA JS #}
+                    <div class="col-md-6 mb-3">
+                        <label for="nome" class="form-label">Nome Completo (Automático)</label>
+                        <input type="text" class="form-control" id="nome" name="nome"
+                               value="{{ paciente.nome ?? '' }}" readonly>
+                        <div class="form-text text-muted">Preenchido automaticamente pelo Usuário/Paciente selecionado.</div>
+                    </div>
+
+                    {# EMAIL: AGORA APENAS LEITURA E PREENCHIDO VIA JS #}
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label">E-mail (Automático)</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ paciente.email ?? '' }}" readonly>
+                        <div class="form-text text-muted">Preenchido automaticamente pelo Usuário/Paciente selecionado.</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="queixa_principal" class="form-label">Queixa Principal (Motivo da busca pela terapia)</label>
+                    <textarea class="form-control" id="queixa_principal" name="queixa_principal" rows="3">{{ paciente.queixa_principal ?? '' }}</textarea>
+                    <small class="form-text text-muted">Descreva em poucas linhas o principal motivo da consulta.</small>
+                </div>
+
+                <hr>
+                {# === SEÇÃO 6: OBSERVAÇÕES E RODAPÉ === #}
+                <div class="mb-3">
+                    <label for="observacoes" class="form-label">Registro em protuário de Paciente</label>
+                    <textarea class="form-control" id="observacoes" name="observacoes" rows="3">{{ paciente.observacoes ?? '' }}</textarea>
+                </div>
+                
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{{ url('admin/rodadavida_respostas/listar') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Voltar para a Lista
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i> Salvar Paciente
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+    {% block js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const usuarioSelect = document.getElementById('usuario_id');
+            const nomeInput = document.getElementById('nome');
+            const emailInput = document.getElementById('email');
+            
+            // Esta é a lista de usuários injetada pelo Twig (no servidor) no JavaScript (para o navegador).
+            const usuariosData = [
+                {% for usuario in usuarios | default([]) %}
+                    { 
+                        id: {{ usuario.id }}, 
+                        // Usamos o filtro 'e('js')' para garantir que nomes com caracteres especiais (como aspas) não quebrem o JavaScript.
+                        nome: '{{ usuario.nome | e('js') }}', 
+                        email: '{{ usuario.email | e('js') }}' 
+                    },
+                {% endfor %}
+            ];
+
+            function preencherCampos() {
+                const selectedId = parseInt(usuarioSelect.value);
+                
+                // Se o valor for inválido ou for a opção padrão vazia, limpamos os campos.
+                if (isNaN(selectedId) || usuarioSelect.value === "") {
+                    nomeInput.value = '';
+                    emailInput.value = '';
+                    return;
+                }
+
+                const usuarioSelecionado = usuariosData.find(u => u.id === selectedId);
+
+                if (usuarioSelecionado) {
+                    nomeInput.value = usuarioSelecionado.nome;
+                    emailInput.value = usuarioSelecionado.email;
+                } else {
+                    nomeInput.value = '';
+                    emailInput.value = '';
+                }
+            }
+
+            // Chama a função toda vez que o valor do dropdown mudar
+            usuarioSelect.addEventListener('change', preencherCampos);
+            
+            // Chama a função uma vez ao carregar a página (importante na Edição)
+            preencherCampos();
+        });
+    </script>
+    {% endblock %}
+{% endblock %}
+

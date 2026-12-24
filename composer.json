@@ -1,0 +1,27 @@
+{
+    "name": "gregorio/cursophp8",
+    "description": "ambiente de aprendizado linguagem php",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "sistema\\": "sistema/"
+        },
+        "files":[
+            "sistema/config.php"
+        ]
+    },
+    "authors": [
+        {
+            "name": "Antonelly Assis Gregorio de Sousa",
+            "email": "aagregoriodesosousa@hotmail.com",
+            "role": "developer"
+        }
+    ],
+    "minimum-stability": "dev",
+    "require": {
+        "php": ">=8.0",
+        "pecee/simple-router": "dev-master",
+        "twig/twig": "4.x-dev",
+        "phpmailer/phpmailer": "dev-master"
+    }
+}

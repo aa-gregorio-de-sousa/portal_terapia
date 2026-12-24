@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block corpo %}
+<style>
+    /* Estilização Tática para manter a identidade visual do Gwy_Psicólogo */
+    .fundo-recuperar {
+        background: radial-gradient(circle, #e0e4e7 0%, #cbd2d6 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .card-recuperar {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        padding: 40px;
+        width: 100%;
+        max-width: 450px;
+        text-align: center;
+    }
+    .titulo-recuperar {
+        color: #1a4567;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        font-size: 1.2rem;
+    }
+    .instrucoes {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 30px;
+        line-height: 1.5;
+    }
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    .input-custom {
+        border: 2px solid #e1e8ed;
+        border-radius: 30px;
+        padding: 12px 25px;
+        width: 100%;
+        outline: none;
+        color: #7f8c8d;
+        transition: border-color 0.3s;
+    }
+    .input-custom:focus {
+        border-color: #3498db;
+    }
+    .btn-recuperar {
+        background: linear-gradient(to bottom, #3498db, #2980b9);
+        border: none;
+        border-radius: 30px;
+        color: white;
+        padding: 12px;
+        width: 100%;
+        font-weight: bold;
+        text-transform: uppercase;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        margin-top: 10px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .btn-recuperar:hover {
+        transform: scale(1.03);
+    }
+    .link-voltar {
+        display: block;
+        margin-top: 25px;
+        color: #2980b9;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    .link-voltar:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="fundo-recuperar">
+    <div class="card-recuperar">
+        <h2 class="titulo-recuperar">Recuperar Acesso</h2>
+        
+        <p class="instrucoes">
+            Introduza o e-mail associado à sua conta. <br>
+            Enviaremos as coordenadas para redefinir a sua senha.
+        </p>
+
+        {{ flash() }}
+
+        <form action="{{ url('usuarios/esqueceu-senha') }}" method="post">
+            <div class="input-group-custom">
+                <input type="email" name="email" class="input-custom" placeholder="O SEU E-MAIL DE CADASTRO" required>
+            </div>
+
+            <button type="submit" class="btn-recuperar">Enviar Instruções</button>
+        </form>
+
+        <a href="{{ url('admin/login') }}" class="link-voltar">
+            <i class="fas fa-arrow-left"></i> Voltar para o Login
+        </a>
+    </div>
+</div>
+{% endblock %}

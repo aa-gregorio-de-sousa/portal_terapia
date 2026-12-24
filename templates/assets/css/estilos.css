@@ -1,0 +1,6 @@
+body 
+{
+    /* Alterado de rgb(237, 233, 233) para um cinza muito claro, quase branco. 
+       Isso garante um visual mais limpo e profissional, que contrasta bem com o azul (primary) e o fundo escuro (bg-dark) do cabeçalho/rodapé. */
+    background: #f8f9fa; 
+}

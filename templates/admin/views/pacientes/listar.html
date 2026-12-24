@@ -1,0 +1,115 @@
+{% extends 'dashboard.html' %}
+
+{% block conteudo %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">Pacientes</h5>
+        <a href="{{ url('admin/pacientes/cadastrar') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>Cadastrar Paciente
+        </a>
+    </div>
+    
+    {{ flash() }}
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Data de Nascimento</th>
+                        <th scope="col">Idade</th>
+                        <th scope="col">Religião</th>
+                        <th scope="col">Orientacção Sexual</th>
+                        <th scope="col">Estado Civil</th>
+                        <th scope="col">Escolaridade</th>
+                        <th scope="col">Profissão</th>
+                        <th scope="col">Ocupação</th>
+                        <th scope="col">Tem filhos ?</th>
+                        <th scope="col">Quantos Filhos?</th>
+                        <th scope="col">Já fez psicoterapia?</th>
+                        <th scope="col">Período da Psicicoterapia</th>
+                        <th scope="col">Já se consultou com Psiquiatra/Neurologista?</th>
+                        <th scope="col">Queixa principal</th>
+                        <th scope="col">Faz uso de medicação?</th>
+                        <th scope="col">Quais medicações?</th>
+                        <th scope="col">Possui doença ou problema físico?</th>
+                        <th scope="col">Faz uso de bebida alcólica?</th>
+                        <th scope="col">Fuma?</th>
+                        <th scope="col">Faz uso de drogas ilícitas?</th>
+                        <th scope="col">Endereço</th>
+                        <th scope="col">Telefone</th>
+                        <th scope="col">Nome do Contato de Emergência</th>
+                        <th scope="col">Telefone do Contato de Emergência</th>
+                        <th scope="col">Grau de Parentesco do Contato de Emergência</th>
+                        <th scope="col">Onde encontrou indicação?</th>
+                        <th scope="col">Observações</th>
+                        <th scope="col">Cadastro em</th>
+                        <th scope="col" class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {# Loop sobre a variável 'pacientes' que deve ser passada pelo controlador #}
+                    {% for paciente in pacientes %}
+                    <tr>
+                        <th scope="row">{{ paciente.id }}</th>
+                        <td>{{ paciente.nome }}</td>
+                        <td>{{ paciente.email }}</td>
+                        <td>{{ paciente.data_nascimento is not null ? paciente.data_nascimento | date('d/m/Y') : 'N/A' }}</td>
+                        <td>{{ paciente.idade | default('N/A') }}</td>
+                        <td>{{ paciente.religiao | default('N/A') }}</td>
+                        <td>{{ paciente.orientacao_sexual | default('N/A') }}</td>
+                        <td>{{ paciente.estado_civil | default('N/A') }}</td>
+                        <td>{{ paciente.escolaridade | default('N/A') }}</td>
+                        <td>{{ paciente.profissao | default('N/A') }}</td>
+                        <td>{{ paciente.cargo_ocupacao | default('N/A') }}</td>
+                        <td>{{ paciente.tem_filhos }}</td>
+                        <td>{{ paciente.quantos_filhos | default(0) }}</td>
+                        <td>{{ paciente.ja_fez_psicoterapia }}</td>
+                        <td>{{ paciente.psicoterapia_periodo | default('N/A') }}</td>
+                        <td>{{ paciente.consultou_psiquiatra_neurologista }}</td>
+                        {# Texto longo #}
+                        <td>{{ paciente.queixa_principal is not null and paciente.queixa_principal is not empty ? (paciente.queixa_principal | length > 50 ? (paciente.queixa_principal | slice(0, 50) ~ '...') : paciente.queixa_principal) : 'N/A' }}</td>
+                        <td>{{ paciente.uso_medicacao }}</td>
+                        <td>{{ paciente.quais_medicacoes | default('N/A') }}</td>
+                        {# Texto longo #}
+                        <td>{{ paciente.doenca_problema_fisico is not null and paciente.doenca_problema_fisico is not empty ? (paciente.doenca_problema_fisico | length > 50 ? (paciente.doenca_problema_fisico | slice(0, 50) ~ '...') : paciente.doenca_problema_fisico) : 'N/A' }}</td>
+                        <td>{{ paciente.bebida_alcoolica_freq | default('N/A') }}</td>
+                        <td>{{ paciente.cigarro_freq | default('N/A') }}</td>
+                        <td>{{ paciente.droga_ilicita_freq | default('N/A') }}</td>
+                        <td>{{ paciente.endereco | default('N/A') }}</td>
+                        <td>{{ paciente.telefone | default('N/A') }}</td>
+                        <td>{{ paciente.nome_contato_emergencia | default('N/A') }}</td>
+                        <td>{{ paciente.telefone_contato_emergencia | default('N/A') }}</td>
+                        <td>{{ paciente.grau_parentesco_emergencia | default('N/A') }}</td>
+                        <td>{{ paciente.onde_encontrou_indicacao | default('N/A') }}</td>
+                        {# Texto longo #}
+                        <td>{{ paciente.observacoes is not null and paciente.observacoes is not empty ? (paciente.observacoes | length > 50 ? (paciente.observacoes | slice(0, 50) ~ '...') : paciente.observacoes) : 'N/A' }}</td>
+                        <td>{{ paciente.cadastrado_em | date('d/m/Y H:i') }}</td>
+                        <td class="text-center">
+
+                            <a href="{{ url('admin/pacientes/editar/' ~ paciente.id) }}" class="btn btn-sm btn-info text-white me-2" title="Editar">
+                                <i class="fas fa-edit">Editar</i>
+                            </a>
+
+                            <a href="{{ url('admin/pacientes/deletar/' ~ paciente.id) }}" class="btn btn-sm btn-danger" title="Deletar" onclick="return confirm('Deseja relamente deletar?')">
+                                <i class="fas fa-trash-alt">Deletar</i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {# Colspan ajustado para 32 colunas #}
+                    {% if pacientes is empty %}
+                    <tr>
+                        <td colspan="32" class="text-center text-muted">Nenhum paciente cadastrado ainda.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

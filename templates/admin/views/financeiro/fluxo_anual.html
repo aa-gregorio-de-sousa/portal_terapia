@@ -1,0 +1,129 @@
+{% extends 'dashboard.html' %}
+
+{% block head %}
+    {{ parent() }}
+    {# 🛰️ ESTRATÉGIA DE EMBUTIMENTO: Carregamos a biblioteca via CDN com Fallback Instantâneo #}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <style>
+        .card-estatistica { border: none; border-radius: 12px; transition: transform 0.2s; }
+        .card-estatistica:hover { transform: translateY(-3px); }
+        .canvas-wrapper { position: relative; height: 400px; width: 100%; }
+        #chart-status { font-weight: bold; font-size: 0.8rem; }
+    </style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="text-primary fw-bold mb-0 text-uppercase">
+                <i class="fas fa-chart-column me-2"></i>Fluxo de Caixa: {{ ano_atual }}
+            </h4>
+            <div id="chart-status" class="text-muted text-uppercase small">Sincronizando radar...</div>
+        </div>
+        <a href="{{ url('admin/financeiro/listar') }}" class="btn btn-outline-secondary fw-bold">VOLTAR</a>
+    </div>
+
+    {# CARDS DE RESUMO #}
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card card-estatistica bg-white shadow-sm border-start border-success border-5">
+                <div class="card-body">
+                    <small class="text-muted fw-bold text-uppercase">Receitas</small>
+                    <h3 class="mb-0 text-success fw-bold">R$ {{ totais_anual.receitas | number_format(2, ',', '.') }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-estatistica bg-white shadow-sm border-start border-danger border-5">
+                <div class="card-body">
+                    <small class="text-muted fw-bold text-uppercase">Despesas</small>
+                    <h3 class="mb-0 text-danger fw-bold">R$ {{ totais_anual.despesas | number_format(2, ',', '.') }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-estatistica shadow-sm border-0 {{ totais_anual.saldo >= 0 ? 'bg-primary text-white' : 'bg-danger text-white' }}">
+                <div class="card-body">
+                    <small class="fw-bold text-uppercase opacity-75">Saldo Líquido</small>
+                    <h3 class="mb-0 fw-bold">R$ {{ totais_anual.saldo | number_format(2, ',', '.') }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+        <div class="card-body">
+            <div class="canvas-wrapper">
+                <canvas id="fluxoCaixaChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * 🛰️ PROTOCOLO DE RECONHECIMENTO DE CAMPO
+ * Se a biblioteca falhar, o script tentará uma reinjeção de emergência.
+ */
+function inicializarSistema() {
+    const status = document.getElementById('chart-status');
+    
+    if (typeof Chart === 'undefined') {
+        // 🚨 PLANO DE CONTINGÊNCIA: Tentar carregar de uma fonte alternativa (Cloudflare)
+        console.warn("⚠️ CDN Primária falhou. Tentando rota de fuga...");
+        const script = document.createElement('script');
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js";
+        script.onload = () => dispararGrafico();
+        script.onerror = () => {
+            status.innerHTML = '<span class="text-danger">❌ ERRO: TODOS OS SERVIDORES DE GRÁFICO BLOQUEADOS</span>';
+        };
+        document.head.appendChild(script);
+    } else {
+        dispararGrafico();
+    }
+}
+
+async function dispararGrafico() {
+    const status = document.getElementById('chart-status');
+    const API_URL = window.location.href + (window.location.href.includes('?') ? '&' : '?') + 'json=1';
+
+    try {
+        const response = await fetch(API_URL, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        
+        const dados = await response.json();
+        const ctx = document.getElementById('fluxoCaixaChart').getContext('2d');
+        const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const saldos = dados.receitas.map((r, i) => r - dados.despesas[i]);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: meses,
+                datasets: [{
+                    label: 'Saldo Mensal',
+                    data: saldos,
+                    backgroundColor: saldos.map(v => v >= 0 ? '#198754' : '#dc3545'),
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, ticks: { callback: v => 'R$ ' + v.toLocaleString('pt-BR') } }
+                }
+            }
+        });
+        status.innerHTML = '<span class="text-success">✅ RADAR OPERACIONAL</span>';
+    } catch (err) {
+        status.innerHTML = '<span class="text-danger">❌ ERRO DE DADOS</span>';
+        console.error(err);
+    }
+}
+
+window.addEventListener('load', inicializarSistema);
+</script>
+{% endblock %}

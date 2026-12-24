@@ -1,0 +1,164 @@
+{% extends 'dashboard.html' %}
+
+{% block head %}
+    {{ parent() }}
+    <style>
+        /* --- DOUTRINA DE SIMETRIA E BOTÕES --- */
+        .btn-comando-topo {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            width: 100%;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-tabela-comando {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            height: 38px;
+            width: 110px; /* Largura fixa para simetria absoluta com texto */
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .badge-frequencia { font-weight: 600; letter-spacing: 0.5px; padding: 0.6em 1em; min-width: 90px; }
+        .info-detalhe { font-size: 0.8rem; color: #6c757d; display: block; margin-top: 4px; }
+
+        /* --- RESPONSIVIDADE MOBILE-FIRST --- */
+        @media (max-width: 992px) {
+            .btn-comando-topo { font-size: 0.7rem; height: 42px; padding: 5px; }
+            
+            /* Colunas que desaparecem para dar espaço ao essencial */
+            .col-vigencia, .col-horario-fixo { display: none; }
+            
+            /* Botões da tabela empilham no mobile para não esmagar as células */
+            .stack-mobile {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                width: 100%;
+            }
+            .btn-tabela-comando {
+                width: 100%; 
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block conteudo %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 py-3">
+        <div class="row align-items-center g-3">
+            <div class="col-12 col-lg-4">
+                <h5 class="card-title mb-0 text-primary fw-bold text-center text-lg-start">
+                    <i class="fas fa-calendar-check me-2"></i>FREQUÊNCIAS
+                </h5>
+            </div>
+            
+            <div class="col-12 col-lg-8">
+                <div class="row g-2">
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url('admin/sessoes/cadastrar') }}" class="btn btn-secondary shadow-sm btn-comando-topo">
+                            <i class="fas fa-plus-circle me-1"></i> NOVA
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url('admin/sessoes/agenda-dia') }}" class="btn btn-primary shadow-sm btn-comando-topo">
+                            <i class="fas fa-sun me-1"></i> HOJE
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url('admin/sessoes/agenda') }}" class="btn btn-warning shadow-sm btn-comando-topo">
+                            <i class="fas fa-list-ul me-1"></i> MÊS
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url('admin/sessoes/calendario') }}" class="btn btn-success shadow-sm btn-comando-topo">
+                            <i class="fas fa-calendar-alt me-1"></i> CALENDÁRIO
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="px-3">
+        {{ flash() }}
+    </div>
+
+    <div class="card-body p-0 p-md-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="min-width: 150px;">Paciente</th>
+                        <th class="text-center">Frequência</th>
+                        <th class="text-center col-vigencia">Vigência</th>
+                        <th class="text-center col-horario-fixo">Horário</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for regra in regras %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark">{{ regra.nome_paciente }}</div>
+                            <small class="d-lg-none text-muted">
+                                <i class="far fa-clock me-1"></i>{{ regra.horario_referencia }}
+                            </small>
+                        </td>
+                        <td class="text-center">
+                            {% if regra.frequencia|lower == 'avulsa' %}
+                                <span class="badge bg-secondary badge-frequencia">AVULSA</span>
+                            {% elseif regra.frequencia|lower == 'diaria' %}
+                                <span class="badge bg-danger badge-frequencia">DIÁRIA</span>
+                            {% elseif regra.frequencia|lower == 'semanal' %}
+                                <span class="badge bg-warning text-dark badge-frequencia">SEMANAL</span>
+                                <span class="info-detalhe d-none d-lg-block">
+                                    <i class="fas fa-calendar-day small"></i>
+                                    {% set dias = {1:'Domingo', 2:'Segunda', 3:'Terça', 4:'Quarta', 5:'Quinta', 6:'Sexta', 7:'Sábado'} %}
+                                    {{ dias[regra.dia_da_semana] ?? 'Dia ' ~ regra.dia_da_semana }}
+                                </span>
+                            {% elseif regra.frequencia|lower == 'mensal' %}
+                                <span class="badge bg-success badge-frequencia">MENSAL</span>
+                                <span class="info-detalhe d-none d-lg-block">Todo dia {{ regra.dia_do_mes }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center col-vigencia text-muted">
+                            <i class="far fa-calendar-check me-1"></i>{{ regra.data_fim|date('d/m/Y') }}
+                        </td>
+                        <td class="text-center col-horario-fixo">
+                            <span class="badge bg-light text-dark border fw-normal">{{ regra.horario_referencia }}</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="stack-mobile d-lg-flex justify-content-center gap-2">
+                                <a href="{{ url('admin/sessoes/editar_regra/' ~ regra.id) }}" class="btn btn-info text-white shadow-sm btn-tabela-comando">
+                                    <i class="fas fa-edit"></i> <span>EDITAR</span>
+                                </a>
+                                <a href="{{ url('admin/sessoes/deletar_regra/' ~ regra.id) }}" class="btn btn-danger shadow-sm btn-tabela-comando" onclick="return confirm('Deseja realmente deletar esta regra?')">
+                                    <i class="fas fa-trash"></i> <span>DELETAR</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">Nenhuma regra de frequência cadastrada.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
