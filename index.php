@@ -30,6 +30,19 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Normaliza REQUEST_URI quando o sistema roda em subdiretório (ex.: XAMPP /portal_terapia)
+if (PHP_SAPI !== 'cli' && isset($_SERVER['REQUEST_URI'])) {
+    $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+    if ($basePath !== '' && $basePath !== '/') {
+        $uriPath = (string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        if ($uriPath === $basePath || strpos($uriPath, $basePath . '/') === 0) {
+            $restante = substr($uriPath, strlen($basePath)) ?: '/';
+            $query = parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY);
+            $_SERVER['REQUEST_URI'] = $restante . ($query !== null ? '?' . $query : '');
+        }
+    }
+}
+
 // 🛡️ RECONHECIMENTO DE ALIADO (CRON JOB / CLI)
 $tokenMestre = defined('CRON_TOKEN') ? (string)CRON_TOKEN : '';
 $tokenRecebido = $_GET['token'] ?? null;
